@@ -70,7 +70,7 @@ function applySiteContent() {
     card.querySelector("img").src = entry.image || "";
     card.querySelector("img").alt = entry.alt || entry.title || id;
     card.querySelector("h2").textContent = entry.title || id;
-    card.querySelector("span").textContent = entry.platforms || "";
+    card.querySelector(".project-platforms").textContent = (entry.platforms || "").toUpperCase();
     card.setAttribute("aria-label", `Open ${entry.title || id} project`);
   }
   for (const [id, key, fallback] of [["about-title", "title", "About"], ["about-description", "description", "Credits, help, and information about this archive."], ["credits-title", "creditsTitle", "Credits"], ["credits-intro", "creditsIntro", "Credits to all of the people who helped find these IPAs:"], ["issues-title", "issuesTitle", "Questions / Issues"], ["issues-description", "issuesDescription", "If you have a question or find a problem, contact us on Discord."], ["support-title", "supportTitle", "Support"], ["support-description", "supportDescription", "Need help redirecting the IPAs?"], ["support-prompt", "supportPrompt", "DM me on Discord:"], ["support-handle", "supportHandle", "@strangeriscool"], ["other-title", "otherTitle", "Other Platform Builds"], ["other-description", "otherDescription", "Looking for PC, Android, Switch, or PS4 builds?"], ["about-disclaimer", "disclaimer", "This is an unofficial community archive."]]) {

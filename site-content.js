@@ -47,15 +47,15 @@ window.FORTNITE_SITE_TEMPLATE = {
   },
   projectsPage: {
     title: "Projects",
-    description: "iOS projects will appear here.",
+    description: "Explore Fortnite projects and communities across platforms.",
     cards: {
       Apex: {
         title: "Apex", platforms: "iOS Project", image: "assets/apex-project.png", alt: "Apex project logo",
-        detailTitle: "Apex", detailDescription: "", buttonLabel: "", buttonUrl: "",
+        detailTitle: "Apex for iOS", detailDescription: "A community Fortnite project for iOS. Join the archive Discord for project information and support.", buttonLabel: "Ask about Apex in Discord ↗", buttonUrl: "https://discord.gg/ZHp6ZxVt53",
       },
       Lyra: {
         title: "Lyra", platforms: "iOS Project", image: "assets/constellations-project.png", alt: "Lyra project artwork",
-        detailTitle: "Lyra", detailDescription: "", buttonLabel: "", buttonUrl: "",
+        detailTitle: "Lyra for iOS", detailDescription: "A community Fortnite project for iOS. Join the archive Discord for project information and support.", buttonLabel: "Ask about Lyra in Discord ↗", buttonUrl: "https://discord.gg/ZHp6ZxVt53",
       },
       EZFN: {
         title: "EZFN", platforms: "iOS · PC · Android", image: "assets/ezfn-project.png", alt: "EZFN logo",

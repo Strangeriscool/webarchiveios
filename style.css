@@ -57,6 +57,33 @@
 .project-detail-content{min-height:220px;margin-top:23px;border:1px solid #2d2d33;border-radius:9px;background:#111113}
 @media(max-width:900px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.project-grid{grid-template-columns:1fr}.project-card{height:210px}}
+.projects-heading{align-items:center}
+.projects-eyebrow{display:block;margin-bottom:8px;color:#78b8ef;font:600 9px 'DM Mono',monospace;letter-spacing:.16em}
+.github-star-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #343943;border-radius:7px;background:#14171d;color:#f1f3f6;font-size:12px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.github-star-link:hover{background:#1d232c;border-color:#7195b7;transform:translateY(-1px)}
+.github-star-link:first-letter{color:#f1c96b;font-size:17px}
+.project-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:25px}
+.project-card{height:auto;min-height:300px;display:flex;flex-direction:column;overflow:hidden;border-color:#353941;border-radius:12px;background:linear-gradient(160deg,#171b23,#101216);box-shadow:0 12px 30px #0003;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s}
+.project-card:hover{transform:translateY(-4px);border-color:#78b8ef88;box-shadow:0 16px 36px #0006,0 0 0 1px #78b8ef22}
+.project-card-art{width:100%;height:170px;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid #ffffff12;background:radial-gradient(ellipse at 50% 0%,#39719c66,transparent 70%),#111821}
+.project-card-art img{display:block;width:100%;height:100%;padding:15px;object-fit:contain}
+.project-card-apex .project-card-art{background:linear-gradient(145deg,#77b7e6,#253b56)}
+.project-card-lyra .project-card-art{background:radial-gradient(ellipse at center,#24315b,#090b12 75%)}
+.project-card-ezfn .project-card-art{background:radial-gradient(ellipse at center,#392e20,#111214 72%)}
+.project-card-era .project-card-art{background:radial-gradient(ellipse at center,#312a4d,#111117 72%)}
+.project-card-ezfn .project-card-art img,.project-card-era .project-card-art img{width:100%;height:100%;object-fit:contain}
+.project-card-copy{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:16px 17px 17px;color:#f4f5f7;text-shadow:none}
+.project-card-copy .project-platforms{margin:0;color:#929eac;font:500 9px 'DM Mono',monospace;letter-spacing:.09em}
+.project-card-copy strong{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.project-card-action{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:7px;padding-top:11px;border-top:1px solid #ffffff14;color:#b9c6d4;font-size:11px}
+.project-card-action b{color:#83c7ff;font-size:15px;font-weight:500}
+.project-detail-page .page-heading{padding-top:3px}
+.project-info{max-width:760px;padding:25px}
+.project-info h2{margin:0 0 10px;font:600 21px 'Space Grotesk',sans-serif}
+.project-info p{font-size:13px;line-height:1.75}
+.project-info .about-action{margin-top:14px;padding:10px 13px;background:#182d3d;border-color:#4d8bb6;color:#e4f4ff}
+@media(max-width:1000px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.projects-heading{align-items:flex-start;flex-direction:column}.github-star-link{margin-top:16px}.project-grid{grid-template-columns:1fr}.project-card{min-height:0}.project-card-art{height:185px}}
 .discord-help{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 5px;padding:16px 18px;border:1px solid #77bce866;border-radius:9px;background:linear-gradient(110deg,#0a3047e8,#10223bdd);box-shadow:0 8px 28px #03111c66}
 .discord-help strong{font:600 15px 'Space Grotesk',sans-serif;color:#f4f8fc}
 .discord-help p{margin:5px 0 0;color:#d1dbe5;font-size:12px;line-height:1.6}
