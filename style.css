@@ -34,25 +34,7 @@
 .about-card li{display:flex;justify-content:space-between;gap:10px;color:#dedee3;font-size:12px}
 .about-card li span{color:#909098}
 .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
-.welcome-dialog[style*="background-image"]{background-size:cover;background-position:center 47%;background-repeat:no-repeat}
-.welcome-modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:28px;background:#000b;backdrop-filter:blur(5px)}
-.welcome-modal[hidden]{display:none}
-.welcome-backdrop{position:absolute;inset:0;border:0;background:transparent}
-.welcome-dialog{position:relative;isolation:isolate;overflow:hidden;width:min(1024px,100%);min-height:min(576px,78vh);display:flex;align-items:center;border:1px solid #3d414b;border-radius:12px;background:#07090e url("assets/apex-welcome.png") center 47%/cover no-repeat;box-shadow:0 26px 90px #000c;animation:dialog-in .2s ease-out}
 .welcome-dialog::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#030509f2 0%,#05070bd9 38%,#07090d6b 68%,#07090d36 100%),linear-gradient(0deg,#07090d75,transparent 60%)}
-.welcome-copy{width:min(530px,75%);padding:64px 54px}
-.welcome-kicker{font:600 10px 'DM Mono',monospace;letter-spacing:.16em;color:#b7d9ef}
-.welcome-copy h2{margin:14px 0 12px;color:#fff;font:700 clamp(52px,9vw,82px)/.95 'Space Grotesk',sans-serif;letter-spacing:-.055em}
-.welcome-copy p{max-width:390px;margin:0;color:#d1d2d7;font-size:14px;line-height:1.75}
-.welcome-actions{display:flex;align-items:center;gap:22px;margin-top:24px}
-.welcome-primary,.welcome-dismiss,.welcome-close{cursor:pointer;font:600 12px 'DM Sans',sans-serif}
-.welcome-primary{min-height:43px;padding:0 20px;border:1px solid #fff;border-radius:7px;background:#f7f7f8;color:#111;box-shadow:0 0 0 2px #050505,0 0 0 3px #fff}
-.welcome-primary:hover{background:#dceaf2}
-.welcome-dismiss{padding:9px 3px;border:0;background:transparent;color:#d0d0d6}
-.welcome-dismiss:hover{color:white}
-.welcome-close{position:absolute;top:16px;right:16px;width:34px;height:34px;border:1px solid #ffffff55;border-radius:7px;background:#080a10a6;color:white;font-size:22px;line-height:1}
-.welcome-close:hover{background:#ffffff22}
-@media(max-width:600px){.welcome-modal{padding:13px}.welcome-dialog{min-height:min(600px,82vh);align-items:flex-end;background-position:55% center}.welcome-dialog::before{background:linear-gradient(0deg,#030509f5 0%,#05070bd9 42%,#07090d36 100%)}.welcome-copy{width:100%;padding:35px 23px}.welcome-copy h2{font-size:56px}.welcome-copy p{font-size:12px}}
 .about-card>strong{color:#e9e9ed;font-size:12px}
 .about-action{display:inline-flex;margin-top:9px;padding:8px 10px;border:1px solid #38383f;border-radius:6px;color:#dedee4;font-size:11px}
 .about-action:hover{background:#1c1c20}
@@ -75,3 +57,10 @@
 .project-detail-content{min-height:220px;margin-top:23px;border:1px solid #2d2d33;border-radius:9px;background:#111113}
 @media(max-width:900px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.project-grid{grid-template-columns:1fr}.project-card{height:210px}}
+.main{background:linear-gradient(#06101b9c,#06101bcf),url("assets/archive-background.png") center top/cover fixed no-repeat}
+.discord-help{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 5px;padding:16px 18px;border:1px solid #77bce866;border-radius:9px;background:linear-gradient(110deg,#0a3047e8,#10223bdd);box-shadow:0 8px 28px #03111c66}
+.discord-help strong{font:600 15px 'Space Grotesk',sans-serif;color:#f4f8fc}
+.discord-help p{margin:5px 0 0;color:#d1dbe5;font-size:12px;line-height:1.6}
+.discord-help a{display:inline-flex;flex:none;align-items:center;padding:10px 13px;border:1px solid #8bcaf4;border-radius:6px;background:#dff3ff;color:#102538;font-size:11px;font-weight:700}
+.discord-help a:hover{background:white}
+@media(max-width:520px){.discord-help{align-items:flex-start;flex-direction:column}.discord-help a{align-self:flex-start}}

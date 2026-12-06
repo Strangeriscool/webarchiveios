@@ -4,8 +4,6 @@ const search = document.querySelector("#search");
 const groups = document.querySelector("#archive-groups");
 const versionPanel = document.querySelector("#version-panel");
 const buildModal = document.querySelector("#build-modal");
-const welcomeModal = document.querySelector("#welcome-modal");
-const welcomeSeenKey = "fortnite-archive-apex-welcome-seen-this-session-v2";
 const textAt = (path, fallback = "") => path.split(".").reduce((value, key) => value?.[key], siteContent) ?? fallback;
 const buildDialog = document.querySelector(".build-dialog");
 const dialogTitle = document.querySelector("#dialog-title");
@@ -56,6 +54,9 @@ function applySiteContent() {
     document.querySelector(`#${id}`).textContent = textAt(`archive.${key}`, fallback);
   }
   const searchLabel = textAt("archive.searchLabel", "Search iOS builds");
+  document.querySelector("#archive-help-description").textContent = textAt("about.archiveHelpDescription", "Join our Discord for help redirecting builds, or to report a bug.");
+  document.querySelector("#archive-discord-link").textContent = textAt("about.archiveHelpButton", "Join the Discord ↗");
+  document.querySelector("#archive-discord-link").href = textAt("about.issuesUrl", "https://discord.gg/ZHp6ZxVt53");
   search.placeholder = textAt("archive.searchPlaceholder", `${searchLabel}...`);
   search.setAttribute("aria-label", searchLabel);
   document.querySelector("#projects-title").textContent = textAt("projectsPage.title", "Projects");
@@ -75,16 +76,8 @@ function applySiteContent() {
   }
   document.querySelector("#credits-list").innerHTML = (siteContent.about?.credits || []).map((credit) => `<li><strong>${escapeHtml(credit.name || "")}</strong><span>${escapeHtml(credit.builds || "")}</span></li>`).join("");
   for (const [id, key, fallback] of [["issues-link", "issuesButton", "Join the Discord ↗"], ["other-link", "otherButton", "Browse The Archive ↗"]]) document.querySelector(`#${id}`).textContent = textAt(`about.${key}`, fallback);
-  document.querySelector("#issues-link").href = textAt("about.issuesUrl", "#");
+  document.querySelector("#issues-link").href = textAt("about.issuesUrl", "https://discord.gg/ZHp6ZxVt53");
   document.querySelector("#other-link").href = textAt("about.otherUrl", "#");
-  document.querySelector("#welcome-kicker").textContent = textAt("popup.kicker", "iOS PROJECT SPOTLIGHT");
-  document.querySelector("#welcome-title").textContent = textAt("popup.title", "APEX");
-  document.querySelector("#welcome-description").textContent = textAt("popup.description", "Check out the Apex project in the iOS archive.");
-  document.querySelector("#welcome-primary").textContent = textAt("popup.primaryLabel", "Explore Apex");
-  document.querySelector("#welcome-dismiss").textContent = textAt("popup.dismissLabel", "Maybe later");
-  document.querySelector(".welcome-dialog").style.backgroundImage = textAt("popup.image") ? `url("${textAt("popup.image")}")` : "none";
-  welcomeModal.dataset.project = textAt("popup.primaryProject", "Apex");
-  welcomeModal.dataset.enabled = String(siteContent.popup?.enabled !== false);
   document.querySelector("#dialog-kicker").textContent = textAt("archive.dialogKicker", "FORTNITE · iOS ARCHIVE");
 }
 const seasonOrder = (season) => season === "Chapter 2 Remix" ? 100 : Number(season.replace("Season ", "")) || 0;
@@ -171,19 +164,6 @@ function closeSeason() {
 
 buildModal.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", closeSeason));
 
-function closeWelcome() {
-  welcomeModal.hidden = true;
-  document.body.classList.remove("modal-open");
-  try { sessionStorage.setItem(welcomeSeenKey, "1"); } catch {}
-}
-
-welcomeModal.querySelectorAll("[data-close-welcome]").forEach((button) => button.addEventListener("click", closeWelcome));
-document.querySelector("#welcome-primary").addEventListener("click", () => {
-  const project = welcomeModal.dataset.project || "Apex";
-  closeWelcome();
-  openProject(project);
-});
-
 function render() {
   const filtered = builds.filter(isMatch);
   document.querySelector("#build-count").textContent = builds.length;
@@ -216,7 +196,6 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape" && document.activeElement === search) search.blur();
   if (event.key === "Escape" && !buildModal.hidden) closeSeason();
-  if (event.key === "Escape" && !welcomeModal.hidden) closeWelcome();
 });
 applySiteContent();
 render();
@@ -263,15 +242,3 @@ const projectHash = location.hash.match(/^#project-(apex|lyra|ezfn|era)$/i);
 const initialPage = projectHash ? `project:${projectHash[1]}` : location.hash === "#projects" ? "projects" : location.hash === "#about" ? "about" : "builds";
 if (projectHash) openProject(projectHash[1][0].toUpperCase() + projectHash[1].slice(1));
 showPage(initialPage);
-try {
-  if (welcomeModal.dataset.enabled === "true" && sessionStorage.getItem(welcomeSeenKey) !== "1") {
-    welcomeModal.hidden = false;
-    document.body.classList.add("modal-open");
-    welcomeModal.querySelector(".welcome-close").focus();
-  }
-} catch {
-  if (welcomeModal.dataset.enabled === "true") {
-    welcomeModal.hidden = false;
-    document.body.classList.add("modal-open");
-  }
-}

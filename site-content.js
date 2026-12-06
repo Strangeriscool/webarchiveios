@@ -80,7 +80,9 @@ window.FORTNITE_SITE_TEMPLATE = {
     issuesTitle: "Questions / Issues",
     issuesDescription: "If you have a question or find a problem, contact us on Discord.",
     issuesButton: "Join the Discord ↗",
-    issuesUrl: "https://discord.gg/QFtZ63urFv",
+    issuesUrl: "https://discord.gg/ZHp6ZxVt53",
+    archiveHelpDescription: "Join our Discord for help redirecting builds, or to report a bug.",
+    archiveHelpButton: "Join the Discord ↗",
     supportTitle: "Support",
     supportDescription: "Need help redirecting the IPAs?",
     supportPrompt: "DM me on Discord:",
@@ -90,16 +92,6 @@ window.FORTNITE_SITE_TEMPLATE = {
     otherButton: "Browse The Archive ↗",
     otherUrl: "https://github.com/chipset808/The-Archive/tree/main",
     disclaimer: "This is an unofficial, community-run archive and is not affiliated with or endorsed by Epic Games or Apple. Fortnite is a trademark of Epic Games. All game content and trademarks belong to their respective owners.",
-  },
-  popup: {
-    enabled: true,
-    image: "assets/apex-welcome.png",
-    kicker: "iOS PROJECT SPOTLIGHT",
-    title: "APEX",
-    description: "Check out the Apex project in the iOS archive.",
-    primaryLabel: "Explore Apex",
-    primaryProject: "Apex",
-    dismissLabel: "Maybe later",
   },
 };
 window.FORTNITE_SITE_CONTENT = JSON.parse(JSON.stringify(window.FORTNITE_SITE_TEMPLATE));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="theme-color" content="#15567c" />
   <meta name="description" id="meta-description" content="Browse the community archive of Fortnite iOS builds by chapter, season, and version." />
   <title>iOS Builds — Fortnite Build Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,6 +16,7 @@
   <main class="main" id="builds-page">
     <div class="content" id="archive">
       <header class="page-heading"><div><h1 id="archive-title">Fortnite Build Archive</h1><p id="archive-description">Explore the iOS archive: classic builds, version history, and memorable in-game events.</p></div></header>
+      <aside class="discord-help"><div><strong>Need help?</strong><p id="archive-help-description">Join our Discord for help redirecting builds, or to report a bug.</p></div><a id="archive-discord-link" href="https://discord.gg/ZHp6ZxVt53" target="_blank" rel="noreferrer">Join the Discord ↗</a></aside>
       <div class="download-summary"><span class="summary-label" id="summary-label">ARCHIVE BUILDS</span><strong id="build-count">—</strong><span class="summary-note"><span id="downloads-label">Total downloads</span> <b id="total-download-count">0</b></span></div>
       <section class="toolbar" aria-label="Archive search and views"><label class="search-field"><span>⌕</span><input id="search" placeholder="Search iOS builds..." aria-label="Search iOS builds"/><kbd>Ctrl K</kbd></label><div class="view-switch"><button class="active" data-view="seasons" id="seasons-tab">Seasons</button><button data-view="versions" id="versions-tab">Versions</button></div><span class="match-count"><b id="result-count">—</b></span></section>
       <div class="archive-groups" id="archive-groups"></div>
@@ -37,21 +38,6 @@
     <section class="build-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
       <header class="dialog-header"><div><span class="dialog-kicker" id="dialog-kicker">FORTNITE · iOS ARCHIVE</span><h2 id="dialog-title"></h2><p id="dialog-subtitle"></p></div><button class="dialog-close" data-close-modal aria-label="Close">×</button></header>
       <div class="dialog-builds" id="dialog-builds"></div>
-    </section>
-  </div>
-  <div class="welcome-modal" id="welcome-modal" hidden>
-    <button class="welcome-backdrop" data-close-welcome aria-label="Close welcome window"></button>
-    <section class="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description">
-      <button class="welcome-close" data-close-welcome aria-label="Close">×</button>
-      <div class="welcome-copy">
-        <span class="welcome-kicker" id="welcome-kicker">iOS PROJECT SPOTLIGHT</span>
-        <h2 id="welcome-title">APEX</h2>
-        <p id="welcome-description">Check out the Apex project in the iOS archive.</p>
-        <div class="welcome-actions">
-          <button class="welcome-primary" id="welcome-primary">Explore Apex</button>
-          <button class="welcome-dismiss" id="welcome-dismiss" data-close-welcome>Maybe later</button>
-        </div>
-      </div>
     </section>
   </div>
   <script src="builds.js"></script><script src="site-content.js"></script><script src="app.js"></script>
