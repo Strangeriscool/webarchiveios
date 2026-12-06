@@ -52,11 +52,11 @@ function applySiteContent() {
   for (const [id, key, fallback] of [["nav-builds", "builds", "iOS Builds"], ["nav-projects", "projects", "Projects"], ["nav-about", "about", "About"]]) {
     document.querySelector(`#${id}`).textContent = textAt(`nav.${key}`, fallback);
   }
-  for (const [id, key, fallback] of [["archive-title", "title", "Fortnite Build Archive"], ["archive-description", "description", "Explore the iOS archive: classic builds, version history, and memorable in-game events."], ["summary-label", "summaryLabel", "ARCHIVE BUILDS"], ["downloads-label", "totalDownloadsLabel", "Total downloads"], ["seasons-tab", "seasonsTab", "Seasons"], ["versions-tab", "versionsTab", "Versions"], ["archive-legal", "legal", "An unofficial community archive."]]) {
+  for (const [id, key, fallback] of [["archive-title", "title", "Fortnite Build Archive"], ["archive-description", "description", "Fortnite iOS builds from Chapter 1, Chapter 2, and Chapter 5."], ["summary-label", "summaryLabel", "Builds"], ["downloads-label", "totalDownloadsLabel", "Total downloads"], ["seasons-tab", "seasonsTab", "Seasons"], ["versions-tab", "versionsTab", "Versions"], ["archive-legal", "legal", "An unofficial community archive."]]) {
     document.querySelector(`#${id}`).textContent = textAt(`archive.${key}`, fallback);
   }
   const searchLabel = textAt("archive.searchLabel", "Search iOS builds");
-  document.querySelector("#archive-help-description").textContent = textAt("about.archiveHelpDescription", "Join our Discord for help redirecting builds, or to report a bug.");
+  document.querySelector("#archive-help-description").textContent = textAt("about.archiveHelpDescription", "Need help redirecting a build or found a bug? Join the Discord.");
   document.querySelector("#archive-discord-link").textContent = textAt("about.archiveHelpButton", "Join the Discord ↗");
   document.querySelector("#archive-discord-link").href = textAt("about.issuesUrl", "https://discord.gg/ZHp6ZxVt53");
   search.placeholder = textAt("archive.searchPlaceholder", `${searchLabel}...`);
@@ -75,7 +75,7 @@ function applySiteContent() {
       image.alt = entry.alt || entry.title || id;
     }
     if (title) title.textContent = entry.title || id;
-    if (platforms) platforms.textContent = (entry.platforms || "").toUpperCase();
+    if (platforms) platforms.textContent = entry.platforms || "";
     card.setAttribute("aria-label", `Open ${entry.title || id} project`);
   }
   for (const [id, key, fallback] of [["about-title", "title", "About"], ["about-description", "description", "Credits, help, and information about this archive."], ["credits-title", "creditsTitle", "Credits"], ["credits-intro", "creditsIntro", "Credits to all of the people who helped find these IPAs:"], ["issues-title", "issuesTitle", "Questions / Issues"], ["issues-description", "issuesDescription", "If you have a question or find a problem, contact us on Discord."], ["support-title", "supportTitle", "Support"], ["support-description", "supportDescription", "Need help redirecting the IPAs?"], ["support-prompt", "supportPrompt", "DM me on Discord:"], ["support-handle", "supportHandle", "@strangeriscool"], ["other-title", "otherTitle", "Other Platform Builds"], ["other-description", "otherDescription", "Looking for PC, Android, Switch, or PS4 builds?"], ["about-disclaimer", "disclaimer", "This is an unofficial community archive."]]) {
@@ -85,9 +85,9 @@ function applySiteContent() {
   for (const [id, key, fallback] of [["issues-link", "issuesButton", "Join the Discord ↗"], ["other-link", "otherButton", "Browse The Archive ↗"]]) document.querySelector(`#${id}`).textContent = textAt(`about.${key}`, fallback);
   document.querySelector("#issues-link").href = textAt("about.issuesUrl", "https://discord.gg/ZHp6ZxVt53");
   document.querySelector("#other-link").href = textAt("about.otherUrl", "#");
-  document.querySelector("#welcome-kicker").textContent = textAt("popup.kicker", "ARCHIVE HELP");
+  document.querySelector("#welcome-kicker").textContent = textAt("popup.kicker", "HELP");
   document.querySelector("#welcome-title").textContent = textAt("popup.title", "Need help?");
-  document.querySelector("#welcome-description").textContent = textAt("popup.description", "Join our Discord below for help redirecting builds or to report a bug.");
+  document.querySelector("#welcome-description").textContent = textAt("popup.description", "Need help redirecting a build or found a bug? Join the Discord below.");
   document.querySelector("#welcome-primary").textContent = textAt("popup.primaryLabel", "Join the Discord ↗");
   document.querySelector("#welcome-primary").href = textAt("popup.primaryUrl", "https://discord.gg/ZHp6ZxVt53");
   document.querySelector("#welcome-dismiss").textContent = textAt("popup.dismissLabel", "Maybe later");

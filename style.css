@@ -110,3 +110,22 @@
 .welcome-close{position:absolute;top:16px;right:16px;width:34px;height:34px;border:1px solid #ffffff55;border-radius:7px;background:#080a10a6;color:white;font-size:22px;line-height:1}
 .welcome-close:hover{background:#ffffff22}
 @media(max-width:600px){.welcome-modal{padding:13px}.welcome-dialog{min-height:min(600px,82vh);align-items:flex-end;background-position:55% center}.welcome-dialog::before{background:linear-gradient(0deg,#030509f5 0%,#05070bd9 42%,#07090d36 100%)}.welcome-copy{width:100%;padding:35px 23px}.welcome-copy h2{font-size:56px}.welcome-copy p{font-size:12px}}
+body,button,input,select{font-family:Arial,Helvetica,sans-serif}
+.page-heading h1,.welcome-copy h2,.project-info h2,.project-card-copy strong,.brand,.summary-label,.dialog-kicker{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:normal}
+.discord-help{border-color:#303030;border-radius:6px;background:#111;box-shadow:none}
+.discord-help a{border:1px solid #4b4b4b;border-radius:4px;background:#e8e8e8;color:#111;font-weight:600}
+.discord-help a:hover{background:white}
+.projects-eyebrow{display:none}
+.github-star-link{border-color:#353535;border-radius:5px;background:#111;transition:background .15s,border-color .15s}
+.github-star-link:hover{transform:none;background:#181818;border-color:#666;box-shadow:none}
+.project-card{border-color:#303030;border-radius:7px;background:#111;box-shadow:none;transition:border-color .15s,background .15s}
+.project-card:hover{transform:none;border-color:#666;background:#141414;box-shadow:none}
+.project-card-art,.project-card-apex .project-card-art,.project-card-lyra .project-card-art,.project-card-ezfn .project-card-art,.project-card-era .project-card-art{background:#0b0b0c}
+.project-card-copy .project-platforms{font:11px Arial,Helvetica,sans-serif;letter-spacing:normal;color:#aaa}
+.project-card-copy strong{font-size:19px}
+.project-card-action{border-color:#292929;color:#ccc}
+.project-card-action b{color:#ddd}
+.project-info{border-color:#303030;border-radius:6px;background:#111;box-shadow:none}
+.about-card{border-radius:6px;background:#111}
+.about-action{border-radius:4px}
+*{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:normal!important}
