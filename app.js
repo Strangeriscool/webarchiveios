@@ -5,7 +5,7 @@ const groups = document.querySelector("#archive-groups");
 const versionPanel = document.querySelector("#version-panel");
 const buildModal = document.querySelector("#build-modal");
 const welcomeModal = document.querySelector("#welcome-modal");
-const welcomeSeenKey = "fortnite-archive-apex-welcome-seen-this-session-v3";
+const welcomeSeenKey = "fortnite-archive-help-welcome-seen-this-session-v4";
 const textAt = (path, fallback = "") => path.split(".").reduce((value, key) => value?.[key], siteContent) ?? fallback;
 const buildDialog = document.querySelector(".build-dialog");
 const dialogTitle = document.querySelector("#dialog-title");
@@ -80,13 +80,13 @@ function applySiteContent() {
   for (const [id, key, fallback] of [["issues-link", "issuesButton", "Join the Discord ↗"], ["other-link", "otherButton", "Browse The Archive ↗"]]) document.querySelector(`#${id}`).textContent = textAt(`about.${key}`, fallback);
   document.querySelector("#issues-link").href = textAt("about.issuesUrl", "https://discord.gg/ZHp6ZxVt53");
   document.querySelector("#other-link").href = textAt("about.otherUrl", "#");
-  document.querySelector("#welcome-kicker").textContent = textAt("popup.kicker", "iOS PROJECT SPOTLIGHT");
-  document.querySelector("#welcome-title").textContent = textAt("popup.title", "APEX");
-  document.querySelector("#welcome-description").textContent = textAt("popup.description", "Check out the Apex project in the iOS archive.");
-  document.querySelector("#welcome-primary").textContent = textAt("popup.primaryLabel", "Explore Apex");
+  document.querySelector("#welcome-kicker").textContent = textAt("popup.kicker", "ARCHIVE HELP");
+  document.querySelector("#welcome-title").textContent = textAt("popup.title", "Need help?");
+  document.querySelector("#welcome-description").textContent = textAt("popup.description", "Join our Discord below for help redirecting builds or to report a bug.");
+  document.querySelector("#welcome-primary").textContent = textAt("popup.primaryLabel", "Join the Discord ↗");
+  document.querySelector("#welcome-primary").href = textAt("popup.primaryUrl", "https://discord.gg/ZHp6ZxVt53");
   document.querySelector("#welcome-dismiss").textContent = textAt("popup.dismissLabel", "Maybe later");
   document.querySelector(".welcome-dialog").style.backgroundImage = textAt("popup.image") ? `url("${textAt("popup.image")}")` : "none";
-  welcomeModal.dataset.project = textAt("popup.primaryProject", "Apex");
   welcomeModal.dataset.enabled = String(siteContent.popup?.enabled !== false);
   document.querySelector("#dialog-kicker").textContent = textAt("archive.dialogKicker", "FORTNITE · iOS ARCHIVE");
 }
@@ -181,11 +181,6 @@ function closeWelcome() {
 }
 
 welcomeModal.querySelectorAll("[data-close-welcome]").forEach((button) => button.addEventListener("click", closeWelcome));
-document.querySelector("#welcome-primary").addEventListener("click", () => {
-  const project = welcomeModal.dataset.project || "Apex";
-  closeWelcome();
-  openProject(project);
-});
 
 function render() {
   const filtered = builds.filter(isMatch);

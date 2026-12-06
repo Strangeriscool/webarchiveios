@@ -75,7 +75,7 @@
 .welcome-copy p{max-width:390px;margin:0;color:#d1d2d7;font-size:14px;line-height:1.75}
 .welcome-actions{display:flex;align-items:center;gap:22px;margin-top:24px}
 .welcome-primary,.welcome-dismiss,.welcome-close{cursor:pointer;font:600 12px 'DM Sans',sans-serif}
-.welcome-primary{min-height:43px;padding:0 20px;border:1px solid #fff;border-radius:7px;background:#f7f7f8;color:#111;box-shadow:0 0 0 2px #050505,0 0 0 3px #fff}
+.welcome-primary{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 20px;border:1px solid #fff;border-radius:7px;background:#f7f7f8;color:#111;text-decoration:none;box-shadow:0 0 0 2px #050505,0 0 0 3px #fff}
 .welcome-primary:hover{background:#dceaf2}
 .welcome-dismiss{padding:9px 3px;border:0;background:transparent;color:#d0d0d6}
 .welcome-dismiss:hover{color:white}

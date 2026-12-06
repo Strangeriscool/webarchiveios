@@ -96,11 +96,11 @@ window.FORTNITE_SITE_TEMPLATE = {
   popup: {
     enabled: true,
     image: "assets/archive-background.png",
-    kicker: "iOS PROJECT SPOTLIGHT",
-    title: "APEX",
-    description: "Check out the Apex project in the iOS archive.",
-    primaryLabel: "Explore Apex",
-    primaryProject: "Apex",
+    kicker: "ARCHIVE HELP",
+    title: "Need help?",
+    description: "Join our Discord below for help redirecting builds or to report a bug.",
+    primaryLabel: "Join the Discord ↗",
+    primaryUrl: "https://discord.gg/ZHp6ZxVt53",
     dismissLabel: "Maybe later",
   },
 };
