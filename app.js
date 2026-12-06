@@ -19,6 +19,12 @@ const seasonDownloadCounts = new Map();
 const buildCounterKey = (build) => `webarchiveios-build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${build.cl}`;
 const seasonCounterKey = (chapter, season) => `webarchiveios-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/${key}`;
+const counterValue = (data) => {
+  const value = data?.value;
+  return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))
+    ? Number(value)
+    : null;
+};
 function showBuildDownloadCount(key, value) {
   document.querySelectorAll(".build-download-count").forEach((element) => {
     if (element.dataset.buildCount === key) element.textContent = `${Number(value).toLocaleString()} downloads`;
@@ -28,33 +34,36 @@ function loadBuildDownloadCount(key) {
   if (!buildDownloadCounts.has(key)) {
     const request = fetch(`${buildCounterUrl(key)}?readOnly=true`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => Number.isFinite(Number(data?.value)) ? Number(data.value) : null)
+      .then(counterValue)
       .catch(() => null);
     buildDownloadCounts.set(key, request);
+    request.then((value) => {
+      // Ignore a read that started before a download click and finished afterward.
+      if (buildDownloadCounts.get(key) === request && value !== null) showBuildDownloadCount(key, value);
+    });
   }
-  buildDownloadCounts.get(key).then((value) => {
-    if (value !== null) showBuildDownloadCount(key, value);
-  });
 }
 function loadSeasonDownloadCount(key) {
   if (!seasonDownloadCounts.has(key)) {
     const request = fetch(`${buildCounterUrl(key)}?readOnly=true`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => Number.isFinite(Number(data?.value)) ? Number(data.value) : null)
+      .then(counterValue)
       .catch(() => null);
     seasonDownloadCounts.set(key, request);
-  }
-  seasonDownloadCounts.get(key).then((value) => {
-    if (value === null) return;
-    document.querySelectorAll(".season-download-total").forEach((element) => {
-      if (element.dataset.seasonCount === key) element.textContent = Number(value).toLocaleString();
+    request.then((value) => {
+      // A delayed read must not replace the newer value returned by a click.
+      if (seasonDownloadCounts.get(key) === request && value !== null) {
+        document.querySelectorAll(".season-download-total").forEach((element) => {
+          if (element.dataset.seasonCount === key) element.textContent = value.toLocaleString();
+        });
+      }
     });
-  });
+  }
 }
 function incrementCounter(url) {
   return fetch(url, { cache: "no-store", keepalive: true })
     .then((response) => response.ok ? response.json() : null)
-    .then((data) => Number.isFinite(Number(data?.value)) ? Number(data.value) : null)
+    .then(counterValue)
     .catch(() => null);
 }
 async function refreshSharedDownloadCount() {
@@ -62,24 +71,29 @@ async function refreshSharedDownloadCount() {
     const response = await fetch(`${downloadCounterUrl}?readOnly=true`, { cache: "no-store" });
     if (!response.ok) throw new Error("Counter request failed");
     const data = await response.json();
-    if (Number.isFinite(Number(data.value))) totalDownloadElement.textContent = Number(data.value).toLocaleString();
+    const value = counterValue(data);
+    if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
   } catch {
     totalDownloadElement.textContent = "—";
   }
 }
 function recordSharedDownload(key, seasonKey) {
-  incrementCounter(downloadCounterUrl).then((value) => {
+  const totalRequest = incrementCounter(downloadCounterUrl);
+  const buildRequest = incrementCounter(buildCounterUrl(key));
+  const seasonRequest = incrementCounter(buildCounterUrl(seasonKey));
+
+  totalRequest.then((value) => {
     if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
   });
-  incrementCounter(buildCounterUrl(key)).then((value) => {
-    if (value !== null) {
-      buildDownloadCounts.set(key, Promise.resolve(value));
+  buildDownloadCounts.set(key, buildRequest);
+  buildRequest.then((value) => {
+    if (buildDownloadCounts.get(key) === buildRequest && value !== null) {
       showBuildDownloadCount(key, value);
     }
   });
-  incrementCounter(buildCounterUrl(seasonKey)).then((value) => {
-    if (value === null) return;
-    seasonDownloadCounts.set(seasonKey, Promise.resolve(value));
+  seasonDownloadCounts.set(seasonKey, seasonRequest);
+  seasonRequest.then((value) => {
+    if (seasonDownloadCounts.get(seasonKey) !== seasonRequest || value === null) return;
     document.querySelectorAll(".season-download-total").forEach((element) => {
       if (element.dataset.seasonCount === seasonKey) element.textContent = value.toLocaleString();
     });
