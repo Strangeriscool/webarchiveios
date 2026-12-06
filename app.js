@@ -19,6 +19,10 @@ const seasonDownloadCounts = new Map();
 const buildCounterKey = (build) => `webarchiveios-build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${build.cl}`;
 const seasonCounterKey = (chapter, season) => `webarchiveios-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/${key}`;
+const freshCounterUrl = (url, options = {}) => {
+  const query = new URLSearchParams({ ...options, _refresh: `${Date.now()}-${Math.random().toString(36).slice(2)}` });
+  return `${url}?${query}`;
+};
 const counterValue = (data) => {
   const value = data?.value;
   return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))
@@ -32,7 +36,7 @@ function showBuildDownloadCount(key, value) {
 }
 function loadBuildDownloadCount(key) {
   if (!buildDownloadCounts.has(key)) {
-    const request = fetch(`${buildCounterUrl(key)}?readOnly=true`, { cache: "no-store" })
+    const request = fetch(freshCounterUrl(buildCounterUrl(key), { readOnly: "true" }), { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then(counterValue)
       .catch(() => null);
@@ -45,7 +49,7 @@ function loadBuildDownloadCount(key) {
 }
 function loadSeasonDownloadCount(key) {
   if (!seasonDownloadCounts.has(key)) {
-    const request = fetch(`${buildCounterUrl(key)}?readOnly=true`, { cache: "no-store" })
+    const request = fetch(freshCounterUrl(buildCounterUrl(key), { readOnly: "true" }), { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then(counterValue)
       .catch(() => null);
@@ -61,14 +65,14 @@ function loadSeasonDownloadCount(key) {
   }
 }
 function incrementCounter(url) {
-  return fetch(url, { cache: "no-store", keepalive: true })
+  return fetch(freshCounterUrl(url), { cache: "no-store", keepalive: true })
     .then((response) => response.ok ? response.json() : null)
     .then(counterValue)
     .catch(() => null);
 }
 async function refreshSharedDownloadCount() {
   try {
-    const response = await fetch(`${downloadCounterUrl}?readOnly=true`, { cache: "no-store" });
+    const response = await fetch(freshCounterUrl(downloadCounterUrl, { readOnly: "true" }), { cache: "no-store" });
     if (!response.ok) throw new Error("Counter request failed");
     const data = await response.json();
     const value = counterValue(data);
