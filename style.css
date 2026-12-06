@@ -12,10 +12,10 @@
 .download-button{white-space:nowrap}
 .season-download-count{margin-left:3px;color:#fff;font:10px 'DM Mono',monospace;text-shadow:0 1px 4px #000b}
 .summary-note b{margin-left:5px;color:#f2f2f5;font:600 13px 'Space Grotesk',sans-serif}
-.build-download-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#28282d;color:#e8e8ed;font-size:9px}
+.version-row{position:relative;padding-bottom:31px}
+.build-download-count{position:absolute;right:10px;bottom:6px;display:inline-flex;align-items:center;min-height:19px;padding:3px 7px;border-radius:10px;background:#222;color:#aaa;font:9px 'DM Mono',monospace;white-space:nowrap}
 .download-button{grid-column:4;grid-row:1}
-.version-name .build-download-count{display:none}
-@media(max-width:700px){.download-button{grid-column:2;grid-row:1}.download-button .build-download-count{display:inline-grid}}
+@media(max-width:700px){.download-button{grid-column:2;grid-row:1}}
 .about-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:23px}
 .season-card{height:205px;border-color:color-mix(in srgb,var(--card-accent,#547c9d) 58%,#33353b);transition:transform .16s,filter .16s,border-color .16s,box-shadow .16s}
 .season-card:hover{filter:saturate(1.16) brightness(.86);border-color:var(--card-accent,#547c9d);box-shadow:0 0 0 1px color-mix(in srgb,var(--card-accent,#547c9d) 42%,transparent)}

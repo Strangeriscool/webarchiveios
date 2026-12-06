@@ -19,7 +19,7 @@ const buildCounterKey = (build) => `webarchiveios-build-${String(build.version).
 const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/${key}`;
 function showBuildDownloadCount(key, value) {
   document.querySelectorAll(".build-download-count").forEach((element) => {
-    if (element.dataset.buildCount === key) element.textContent = Number(value).toLocaleString();
+    if (element.dataset.buildCount === key) element.textContent = `${Number(value).toLocaleString()} downloads`;
   });
 }
 function loadBuildDownloadCount(key) {
@@ -153,7 +153,8 @@ function renderRows(items, limit = items.length) {
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)}</small></div>
     <div class="version-event">${!build.event || build.event === "Archive build" || build.event === "—" ? escapeHtml(textAt("archive.noEvent", "No event")) : escapeHtml(build.event)}</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <a class="download-button" data-build-counter="${counterKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer">↓ ${escapeHtml(textAt("archive.downloadButton", "Download"))} <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">—</span></a>
+    <a class="download-button" data-build-counter="${counterKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer">↓ ${escapeHtml(textAt("archive.downloadButton", "Download"))}</a>
+    <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">— downloads</span>
   </article>`;
   }).join("");
 }
