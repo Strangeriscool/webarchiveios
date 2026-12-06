@@ -84,7 +84,7 @@
 .project-info .about-action{margin-top:14px;padding:10px 13px;background:#182d3d;border-color:#4d8bb6;color:#e4f4ff}
 @media(max-width:1000px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.projects-heading{align-items:flex-start;flex-direction:column}.github-star-link{margin-top:16px}.project-grid{grid-template-columns:1fr}.project-card{min-height:0}.project-card-art{height:185px}}
-.main{background:linear-gradient(#06101b9c,#06101bcf),url("assets/archive-background.png") center top/cover fixed no-repeat}
+.main{background:#0b0b0c}
 .discord-help{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 5px;padding:16px 18px;border:1px solid #77bce866;border-radius:9px;background:linear-gradient(110deg,#0a3047e8,#10223bdd);box-shadow:0 8px 28px #03111c66}
 .discord-help strong{font:600 15px 'Space Grotesk',sans-serif;color:#f4f8fc}
 .discord-help p{margin:5px 0 0;color:#d1dbe5;font-size:12px;line-height:1.6}
