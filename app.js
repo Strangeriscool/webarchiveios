@@ -231,6 +231,7 @@ const aboutPage = document.querySelector("#about-page");
 const projectDetailPage = document.querySelector("#project-detail-page");
 const projectDetailTitle = document.querySelector("#project-detail-title");
 const projectDetailSubtitle = document.querySelector("#project-detail-subtitle");
+const projectDetailContent = document.querySelector("#project-detail-content");
 const showPage = (page) => {
   buildsPage.hidden = page !== "builds";
   projectsPage.hidden = page !== "projects";
