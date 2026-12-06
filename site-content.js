@@ -11,7 +11,7 @@ window.FORTNITE_SITE_TEMPLATE = {
     title: "Fortnite Build Archive",
     description: "Fortnite iOS builds from Chapter 1, Chapter 2, and Chapter 5.",
     summaryLabel: "Builds",
-    totalDownloadsLabel: "Total downloads",
+    totalDownloadsLabel: "Download clicks",
     searchLabel: "Search iOS builds",
     searchPlaceholder: "Search iOS builds...",
     seasonsTab: "Seasons",
