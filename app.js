@@ -15,7 +15,9 @@ const downloadCounterBaseUrl = "https://counterapi.com/api/strangeriscool.github
 const downloadCounterUrl = `${downloadCounterBaseUrl}/webarchiveios-total`;
 const totalDownloadElement = document.querySelector("#total-download-count");
 const buildDownloadCounts = new Map();
+const seasonDownloadCounts = new Map();
 const buildCounterKey = (build) => `webarchiveios-build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${build.cl}`;
+const seasonCounterKey = (chapter, season) => `webarchiveios-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/${key}`;
 function showBuildDownloadCount(key, value) {
   document.querySelectorAll(".build-download-count").forEach((element) => {
@@ -34,6 +36,21 @@ function loadBuildDownloadCount(key) {
     if (value !== null) showBuildDownloadCount(key, value);
   });
 }
+function loadSeasonDownloadCount(key) {
+  if (!seasonDownloadCounts.has(key)) {
+    const request = fetch(`${buildCounterUrl(key)}?readOnly=true`, { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => Number.isFinite(Number(data?.value)) ? Number(data.value) : null)
+      .catch(() => null);
+    seasonDownloadCounts.set(key, request);
+  }
+  seasonDownloadCounts.get(key).then((value) => {
+    if (value === null) return;
+    document.querySelectorAll(".season-download-total").forEach((element) => {
+      if (element.dataset.seasonCount === key) element.textContent = Number(value).toLocaleString();
+    });
+  });
+}
 function incrementCounter(url) {
   return fetch(url, { cache: "no-store", keepalive: true })
     .then((response) => response.ok ? response.json() : null)
@@ -50,7 +67,7 @@ async function refreshSharedDownloadCount() {
     totalDownloadElement.textContent = "—";
   }
 }
-function recordSharedDownload(key) {
+function recordSharedDownload(key, seasonKey) {
   incrementCounter(downloadCounterUrl).then((value) => {
     if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
   });
@@ -59,6 +76,13 @@ function recordSharedDownload(key) {
       buildDownloadCounts.set(key, Promise.resolve(value));
       showBuildDownloadCount(key, value);
     }
+  });
+  incrementCounter(buildCounterUrl(seasonKey)).then((value) => {
+    if (value === null) return;
+    seasonDownloadCounts.set(seasonKey, Promise.resolve(value));
+    document.querySelectorAll(".season-download-total").forEach((element) => {
+      if (element.dataset.seasonCount === seasonKey) element.textContent = value.toLocaleString();
+    });
   });
 }
 let activeView = "seasons";
@@ -149,11 +173,12 @@ const ordered = (items) => {
 function renderRows(items, limit = items.length) {
   return ordered(items).slice(0, limit).map((build) => {
     const counterKey = buildCounterKey(build);
+    const seasonKey = seasonCounterKey(chapterForBuild(build), build.season);
     return `<article class="version-row">
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)}</small></div>
     <div class="version-event">${!build.event || build.event === "Archive build" || build.event === "—" ? escapeHtml(textAt("archive.noEvent", "No event")) : escapeHtml(build.event)}</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <a class="download-button" data-build-counter="${counterKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer">↓ ${escapeHtml(textAt("archive.downloadButton", "Download"))}</a>
+    <a class="download-button" data-build-counter="${counterKey}" data-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer">↓ ${escapeHtml(textAt("archive.downloadButton", "Download"))}</a>
     <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">— downloads</span>
   </article>`;
   }).join("");
@@ -162,8 +187,9 @@ function renderRows(items, limit = items.length) {
 function bindDownloadCounts(container) {
   container.querySelectorAll(".download-button").forEach((link) => {
     const key = link.dataset.buildCounter;
+    const seasonKey = link.dataset.seasonCounter;
     loadBuildDownloadCount(key);
-    link.addEventListener("click", () => recordSharedDownload(key));
+    link.addEventListener("click", () => recordSharedDownload(key, seasonKey));
   });
 }
 
@@ -182,8 +208,10 @@ function renderSeasons(filtered) {
       const title = season === "Chapter 2 Remix" ? "Remix" : season.replace("Chapter 2 ", "");
       const artwork = seasonArtwork[`${season === "Chapter 2 Remix" ? "Chapter 2" : chapterName}|${season}`];
       const dataChapter = chapterName;
+      const counterKey = seasonCounterKey(dataChapter, season);
+      loadSeasonDownloadCount(counterKey);
       return `<button class="season-card" data-index="${index % 9}" data-chapter="${escapeHtml(dataChapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
-        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span>↓ <b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span></span></span>
+        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span>↓ <b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span><span class="season-downloads">↗ <b class="season-download-total" data-season-count="${counterKey}">—</b> downloads</span></span></span>
       </button>`;
     }).join("");
     if (!cards) return "";

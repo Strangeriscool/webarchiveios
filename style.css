@@ -11,6 +11,7 @@
 .brand-mark.apple-mark svg{display:block;width:19px;height:25px;fill:currentColor}
 .download-button{white-space:nowrap}
 .season-download-count{margin-left:3px;color:#fff;font:10px 'DM Mono',monospace;text-shadow:0 1px 4px #000b}
+.season-downloads{color:#c6c6cc;font-size:9px}
 .summary-note b{margin-left:5px;color:#f2f2f5;font:600 13px 'Space Grotesk',sans-serif}
 .version-row{position:relative;padding-bottom:31px}
 .build-download-count{position:absolute;right:10px;bottom:6px;display:inline-flex;align-items:center;min-height:19px;padding:3px 7px;border-radius:10px;background:#222;color:#aaa;font:9px 'DM Mono',monospace;white-space:nowrap}
