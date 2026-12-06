@@ -254,9 +254,8 @@ function openProject(project) {
   projectDetailTitle.textContent = details?.title || project;
   projectDetailSubtitle.textContent = details?.platforms || "iOS Project";
   const body = details ? [
-    details.detailTitle && `<h2>${escapeHtml(details.detailTitle)}</h2>`,
-    details.detailDescription && `<p>${escapeHtml(details.detailDescription)}</p>`,
-    details.buttonLabel && details.buttonUrl && `<a class="about-action" href="${escapeHtml(details.buttonUrl)}" target="_blank" rel="noreferrer">${escapeHtml(details.buttonLabel)}</a>`,
+    `<img class="project-info-art" src="${escapeHtml(details.image || "")}" alt="${escapeHtml(details.alt || details.title || project)}"/>`,
+    `<div class="project-info-copy">${details.detailTitle ? `<h2>${escapeHtml(details.detailTitle)}</h2>` : ""}${details.detailDescription ? `<p>${escapeHtml(details.detailDescription)}</p>` : ""}${details.buttonLabel && details.buttonUrl ? `<a class="about-action" href="${escapeHtml(details.buttonUrl)}" target="_blank" rel="noreferrer">${escapeHtml(details.buttonLabel)}</a>` : ""}</div>`,
   ].filter(Boolean).join("") : "";
   projectDetailContent.innerHTML = body ? `<article class="about-card project-info">${body}</article>` : "";
   showPage(`project:${project}`);
