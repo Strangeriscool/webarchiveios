@@ -11,14 +11,18 @@ const buildDialog = document.querySelector(".build-dialog");
 const dialogTitle = document.querySelector("#dialog-title");
 const dialogSubtitle = document.querySelector("#dialog-subtitle");
 const dialogBuilds = document.querySelector("#dialog-builds");
-const downloadCounterBaseUrl = "https://counterapi.com/api/strangeriscool.github.io/download";
-const downloadCounterUrl = `${downloadCounterBaseUrl}/webarchiveios-total`;
+const downloadCounterBaseUrl = "https://countapi.mileshilliard.com/api/v1";
+const downloadCounterPrefix = "strangeriscool-webarchiveios-v2";
+const downloadCounterKey = (key) => `${downloadCounterPrefix}-${key}`;
+const downloadCounterUrl = `${downloadCounterBaseUrl}/get/${downloadCounterKey("total")}`;
+const downloadCounterHitUrl = `${downloadCounterBaseUrl}/hit/${downloadCounterKey("total")}`;
 const totalDownloadElement = document.querySelector("#total-download-count");
 const buildDownloadCounts = new Map();
 const seasonDownloadCounts = new Map();
-const buildCounterKey = (build) => `webarchiveios-build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${build.cl}`;
-const seasonCounterKey = (chapter, season) => `webarchiveios-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/${key}`;
+const buildCounterKey = (build) => downloadCounterKey(`build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${String(build.cl).replace(/[^a-z0-9]/gi, "-")}`);
+const seasonCounterKey = (chapter, season) => downloadCounterKey(`season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
+const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/get/${key}`;
+const buildCounterHitUrl = (key) => `${downloadCounterBaseUrl}/hit/${key}`;
 const freshCounterUrl = (url, options = {}) => {
   const query = new URLSearchParams({ ...options, _refresh: `${Date.now()}-${Math.random().toString(36).slice(2)}` });
   return `${url}?${query}`;
@@ -29,6 +33,12 @@ const counterValue = (data) => {
     ? Number(value)
     : null;
 };
+function readCounter(url) {
+  return fetch(freshCounterUrl(url), { cache: "no-store" })
+    .then((response) => response.status === 404 ? { value: 0 } : response.ok ? response.json() : null)
+    .then(counterValue)
+    .catch(() => null);
+}
 function showBuildDownloadCount(key, value) {
   document.querySelectorAll(".build-download-count").forEach((element) => {
     if (element.dataset.buildCount === key) element.textContent = `${Number(value).toLocaleString()} downloads`;
@@ -36,10 +46,7 @@ function showBuildDownloadCount(key, value) {
 }
 function loadBuildDownloadCount(key) {
   if (!buildDownloadCounts.has(key)) {
-    const request = fetch(freshCounterUrl(buildCounterUrl(key), { readOnly: "true" }), { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then(counterValue)
-      .catch(() => null);
+    const request = readCounter(buildCounterUrl(key));
     buildDownloadCounts.set(key, request);
     request.then((value) => {
       // Ignore a read that started before a download click and finished afterward.
@@ -49,10 +56,7 @@ function loadBuildDownloadCount(key) {
 }
 function loadSeasonDownloadCount(key) {
   if (!seasonDownloadCounts.has(key)) {
-    const request = fetch(freshCounterUrl(buildCounterUrl(key), { readOnly: "true" }), { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then(counterValue)
-      .catch(() => null);
+    const request = readCounter(buildCounterUrl(key));
     seasonDownloadCounts.set(key, request);
     request.then((value) => {
       // A delayed read must not replace the newer value returned by a click.
@@ -72,19 +76,17 @@ function incrementCounter(url) {
 }
 async function refreshSharedDownloadCount() {
   try {
-    const response = await fetch(freshCounterUrl(downloadCounterUrl, { readOnly: "true" }), { cache: "no-store" });
-    if (!response.ok) throw new Error("Counter request failed");
-    const data = await response.json();
-    const value = counterValue(data);
-    if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
+    const value = await readCounter(downloadCounterUrl);
+    if (value === null) throw new Error("Counter request failed");
+    totalDownloadElement.textContent = value.toLocaleString();
   } catch {
     totalDownloadElement.textContent = "—";
   }
 }
 function recordSharedDownload(key, seasonKey) {
-  const totalRequest = incrementCounter(downloadCounterUrl);
-  const buildRequest = incrementCounter(buildCounterUrl(key));
-  const seasonRequest = incrementCounter(buildCounterUrl(seasonKey));
+  const totalRequest = incrementCounter(downloadCounterHitUrl);
+  const buildRequest = incrementCounter(buildCounterHitUrl(key));
+  const seasonRequest = incrementCounter(buildCounterHitUrl(seasonKey));
 
   totalRequest.then((value) => {
     if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
@@ -104,8 +106,6 @@ function recordSharedDownload(key, seasonKey) {
   });
 }
 let activeView = "seasons";
-let visibleCount = 36;
-
 const chapterOrder = ["Chapter 1", "Chapter 2", "Chapter 5"];
 const chapterForBuild = (build) => build.season === "Chapter 2 Remix" ? "Chapter 5" : build.chapter;
 const defaultSeasonArtwork = {
@@ -274,7 +274,6 @@ welcomeModal.querySelectorAll("[data-close-welcome]").forEach((button) => button
 function render() {
   const filtered = builds.filter(isMatch);
   document.querySelector("#build-count").textContent = builds.length;
-  document.querySelector("#result-count").textContent = filtered.length;
   if (activeView === "seasons") {
     groups.hidden = false;
     versionPanel.hidden = true;
@@ -282,16 +281,13 @@ function render() {
   } else {
     groups.hidden = true;
     versionPanel.hidden = false;
-    const page = filtered.slice(0, visibleCount);
-    versionPanel.innerHTML = `<div class="panel-heading"><h2>${escapeHtml(textAt("archive.versionsTitle", "All iOS versions"))}</h2><span>${filtered.length} ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span></div><div class="version-list">${renderRows(page)}</div>${filtered.length > visibleCount ? `<button class="load-more" id="load-more">${escapeHtml(textAt("archive.loadMoreButton", "Load more builds"))}</button>` : ""}`;
+    versionPanel.innerHTML = `<div class="panel-heading"><h2>${escapeHtml(textAt("archive.versionsTitle", "All iOS versions"))}</h2><span>${filtered.length} ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span></div><div class="version-list">${renderRows(filtered)}</div>`;
     bindDownloadCounts(versionPanel);
-    document.querySelector("#load-more")?.addEventListener("click", () => { visibleCount += 36; render(); });
   }
 }
 
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
   activeView = button.dataset.view;
-  visibleCount = 36;
   document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item === button));
   render();
 }));
