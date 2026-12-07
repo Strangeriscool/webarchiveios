@@ -43,6 +43,9 @@ window.FORTNITE_SITE_TEMPLATE = {
       "Chapter 2|Season 3": "assets/seasons/Chapter_2_Season_3_-_Key_Art_-_Fortnite.webp",
       "Chapter 2|Chapter 2 Remix": "assets/seasons/Chapter_2_Remix_(News_Tab)_-_Promo_-_Fortnite.webp",
       "Chapter 5|Season 4": "assets/seasons/Chapter_5_Season_4_29_-_Keyart_-_Fortnite.webp",
+      "Chapter 6|Season 1": "assets/seasons/Chapter_6_Season_1_29_-_Keyart_-_Fortnite.webp",
+      "Chapter 6|Season 2": "assets/seasons/Chapter_6_Season_2_29_-_Keyart_-_Fortnite.webp",
+      "Chapter 6|Season 3": "assets/seasons/Chapter_6_Season_3_29_-_Promo_-_Fortnite.webp",
     },
   },
   projectsPage: {
