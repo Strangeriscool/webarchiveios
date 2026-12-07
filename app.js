@@ -1,5 +1,6 @@
 const builds = window.FORTNITE_BUILDS;
 const siteContent = window.FORTNITE_SITE_CONTENT || {};
+const androidBuilds = window.FORTNITE_ANDROID_BUILDS || [];
 const search = document.querySelector("#search");
 const groups = document.querySelector("#archive-groups");
 const versionPanel = document.querySelector("#version-panel");
@@ -377,6 +378,10 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !welcomeModal.hidden) closeWelcome();
 });
 applySiteContent();
+const androidBuildList = document.querySelector("#android-build-list");
+if (androidBuildList) {
+  androidBuildList.innerHTML = androidBuilds.map((build, index) => `<a class="android-build-card" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer"><span class="android-build-number">${String(index + 1).padStart(2, "0")}</span><span class="android-build-name">${escapeHtml(build.name || `Android build ${index + 1}`)}</span><span class="android-build-open">Open in Drive ↗</span></a>`).join("");
+}
 render();
 refreshSharedDownloadCount();
 
