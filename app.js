@@ -150,6 +150,18 @@ function incrementCounter(url) {
     .then(counterValue)
     .catch(() => null);
 }
+const androidDownloadCountElement = document.querySelector("#android-download-count");
+const androidTotalCounterUrl = buildCounterUrl(downloadCounterKey("android-total"));
+function refreshAndroidDownloadCount() {
+  readCounter(androidTotalCounterUrl).then((value) => {
+    androidDownloadCountElement.textContent = value === null ? "—" : value.toLocaleString();
+  });
+}
+function recordAndroidDownload() {
+  incrementCounter(buildCounterHitUrl(downloadCounterKey("android-total"))).then((value) => {
+    if (value !== null) androidDownloadCountElement.textContent = value.toLocaleString();
+  });
+}
 async function refreshSharedDownloadCount() {
   try {
     const value = await readCounter(downloadCounterUrl);
@@ -405,6 +417,9 @@ function renderAndroidRows(items) {
     <a class="download-button" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer">↓ Download</a>
   </article>`).join("");
 }
+function bindAndroidDownloadCounts(container) {
+  container.querySelectorAll(".android-version-row .download-button").forEach((link) => link.addEventListener("click", recordAndroidDownload));
+}
 function renderAndroidSeasons(filtered) {
   const query = androidSearch.value.trim().toLowerCase();
   androidGroups.innerHTML = androidChapterOrder.map((chapter) => {
@@ -433,6 +448,7 @@ function openAndroidSeason(chapter, season) {
   buildDialog.dataset.season = season;
   dialogSubtitle.textContent = `${items.length} ${items.length === 1 ? "APK build" : "APK builds"}`;
   dialogBuilds.innerHTML = items.length ? `<div class="version-list">${renderAndroidRows(items)}</div>` : `<div class="empty-state">No builds match your search.</div>`;
+  bindAndroidDownloadCounts(dialogBuilds);
   buildModal.hidden = false;
   document.body.classList.add("modal-open");
   buildModal.querySelector(".dialog-close").focus();
@@ -440,6 +456,7 @@ function openAndroidSeason(chapter, season) {
 function renderAndroidVersions() {
   const items = androidFiltered().sort((a, b) => androidVersionCompare(b, a));
   androidVersionPanel.innerHTML = `<div class="panel-heading"><h2>All Android versions</h2><span>${items.length} builds</span></div>${items.length ? `<div class="version-list">${renderAndroidRows(items)}</div>` : `<div class="empty-state">No Android builds match your search.</div>`}`;
+  bindAndroidDownloadCounts(androidVersionPanel);
 }
 function renderAndroid() {
   const filtered = androidFiltered();
@@ -456,6 +473,7 @@ document.querySelectorAll("[data-android-view]").forEach((button) => button.addE
 }));
 androidSearch.addEventListener("input", renderAndroid);
 renderAndroid();
+refreshAndroidDownloadCount();
 render();
 refreshSharedDownloadCount();
 
