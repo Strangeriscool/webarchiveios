@@ -133,7 +133,8 @@ for (const build of builds) {
   const baseline = build.season === "Chapter 2 Remix" ? historicalCountsByVersion.get("32.00") || 0 : historicalCountsByVersion.get(build.version) || 0;
   if (!baseline) continue;
   historicalBuildCounts.set(buildCounterKey(build), baseline);
-  const key = seasonCounterKey(chapterForBuild(build), build.season);
+  const counterChapter = build.season === "Chapter 2 Remix" ? "Chapter 5" : build.chapter;
+  const key = seasonCounterKey(counterChapter, build.season);
   historicalSeasonCounts.set(key, (historicalSeasonCounts.get(key) || 0) + baseline);
 }
 const historicalDownloadBaselineTotal = [...historicalBuildCounts.values()].reduce((total, count) => total + count, 0);
