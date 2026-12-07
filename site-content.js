@@ -38,6 +38,7 @@ window.FORTNITE_SITE_TEMPLATE = {
       "Chapter 1|Season 8": "assets/seasons/Season_8_29_-_Loading_Screen_-_Fortnite.webp",
       "Chapter 1|Season 9": "assets/seasons/Key_Art_Season_9_-_Battle_Pass_-_Fortnite.webp",
       "Chapter 1|Season 10": "assets/seasons/Key_Art_-_Battle_Pass_Season_10_-_Fortnite.webp",
+      "Chapter 4|Season 2": "assets/seasons/Chapter_4_Season_2_Mega.jpg",
       "Chapter 2|Season 1": "assets/seasons/Chapter_2_Season_1_-_Keyart_-_Fortnite.webp",
       "Chapter 2|Season 2": "assets/seasons/Chapter_2-_Season_2.webp",
       "Chapter 2|Season 3": "assets/seasons/Chapter_2_Season_3_-_Key_Art_-_Fortnite.webp",
@@ -46,6 +47,7 @@ window.FORTNITE_SITE_TEMPLATE = {
       "Chapter 6|Season 1": "assets/seasons/Chapter_6_Season_1_29_-_Keyart_-_Fortnite.webp",
       "Chapter 6|Season 2": "assets/seasons/Chapter_6_Season_2_29_-_Keyart_-_Fortnite.webp",
       "Chapter 6|Season 3": "assets/seasons/Chapter_6_Season_3_29_-_Promo_-_Fortnite.webp",
+      "Chapter 7|Season 4": "assets/seasons/Chapter_7_Season_4_Override.jpg",
     },
   },
   projectsPage: {

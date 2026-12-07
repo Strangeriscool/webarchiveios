@@ -402,7 +402,7 @@ function renderAndroidRows(items) {
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)} · ${escapeHtml(build.fileName)}</small></div>
     <div class="version-event">Android APK</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <a class="download-button" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer">Open Drive ↗</a>
+    <a class="download-button" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer">↓ Download</a>
   </article>`).join("");
 }
 function renderAndroidSeasons(filtered) {
