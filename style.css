@@ -219,3 +219,4 @@ body,button,input,select{font-family:Arial,Helvetica,sans-serif}
 @media(prefers-reduced-motion:reduce){.home-browse-card>img{transition:none}}.home-feature-main>img{transition:opacity .52s ease}
 .home-feature-main>img.preview-changing{opacity:.18}
 @media(prefers-reduced-motion:reduce){.home-feature-main>img{transition:none}}
+body.modal-open .site-header{z-index:31}

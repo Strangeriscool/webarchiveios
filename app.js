@@ -680,6 +680,7 @@ const showPage = (page) => {
 };
 document.querySelectorAll("[data-page]").forEach((link) => link.addEventListener("click", (event) => {
   event.preventDefault();
+  if (!welcomeModal.hidden) closeWelcome();
   showPage(link.dataset.page);
 }));
 
