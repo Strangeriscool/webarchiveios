@@ -151,15 +151,31 @@ function incrementCounter(url) {
     .catch(() => null);
 }
 const androidDownloadCountElement = document.querySelector("#android-download-count");
-const androidTotalCounterUrl = buildCounterUrl(downloadCounterKey("android-total"));
+const androidTotalCounterKey = downloadCounterKey("android-total");
+const androidTotalCounterUrl = buildCounterUrl(androidTotalCounterKey);
+const androidBuildCounterKey = (build) => downloadCounterKey(`android-build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${String(build.cl).replace(/[^a-z0-9]/gi, "-")}`);
+const androidSeasonCounterKey = (chapter, season) => downloadCounterKey(`android-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
 function refreshAndroidDownloadCount() {
   readCounter(androidTotalCounterUrl).then((value) => {
     androidDownloadCountElement.textContent = value === null ? "—" : value.toLocaleString();
   });
 }
-function recordAndroidDownload() {
-  incrementCounter(buildCounterHitUrl(downloadCounterKey("android-total"))).then((value) => {
+function recordAndroidDownload(buildKey, seasonKey) {
+  incrementCounter(buildCounterHitUrl(androidTotalCounterKey)).then((value) => {
     if (value !== null) androidDownloadCountElement.textContent = value.toLocaleString();
+  });
+  const buildRequest = incrementCounter(buildCounterHitUrl(buildKey));
+  buildDownloadCounts.set(buildKey, buildRequest);
+  buildRequest.then((value) => {
+    if (buildDownloadCounts.get(buildKey) === buildRequest && value !== null) showBuildDownloadCount(buildKey, value);
+  });
+  const seasonRequest = incrementCounter(buildCounterHitUrl(seasonKey));
+  seasonDownloadCounts.set(seasonKey, seasonRequest);
+  seasonRequest.then((value) => {
+    if (seasonDownloadCounts.get(seasonKey) !== seasonRequest || value === null) return;
+    document.querySelectorAll(".season-download-total").forEach((element) => {
+      if (element.dataset.seasonCount === seasonKey) element.textContent = value.toLocaleString();
+    });
   });
 }
 async function refreshSharedDownloadCount() {
@@ -410,15 +426,27 @@ const androidFiltered = () => {
   return androidBuilds.filter((build) => `${build.name} ${build.version} ${build.cl} ${build.fileName} ${build.chapter} ${build.season}`.toLowerCase().includes(query));
 };
 function renderAndroidRows(items) {
-  return [...items].sort((a, b) => androidVersionCompare(b, a)).map((build) => `<article class="version-row android-version-row">
+  return [...items].sort((a, b) => androidVersionCompare(b, a)).map((build) => {
+    const buildKey = androidBuildCounterKey(build);
+    const seasonKey = androidSeasonCounterKey(build.chapter, build.season);
+    loadBuildDownloadCount(buildKey);
+    return `<article class="version-row android-version-row">
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)} · ${escapeHtml(build.fileName)}</small></div>
     <div class="version-event">Android APK</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <a class="download-button" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer">↓ Download</a>
-  </article>`).join("");
+    <a class="download-button android-download-button" data-android-build-counter="${buildKey}" data-android-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHtml(build.name)} APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg></a>
+    <span class="build-download-count" data-build-count="${buildKey}" aria-label="Android build download count">— downloads</span>
+  </article>`;
+  }).join("");
 }
 function bindAndroidDownloadCounts(container) {
-  container.querySelectorAll(".android-version-row .download-button").forEach((link) => link.addEventListener("click", recordAndroidDownload));
+  container.querySelectorAll(".android-version-row .android-download-button").forEach((link) => {
+    const buildKey = link.dataset.androidBuildCounter;
+    const seasonKey = link.dataset.androidSeasonCounter;
+    loadBuildDownloadCount(buildKey);
+    loadSeasonDownloadCount(seasonKey);
+    link.addEventListener("click", () => recordAndroidDownload(buildKey, seasonKey));
+  });
 }
 function renderAndroidSeasons(filtered) {
   const query = androidSearch.value.trim().toLowerCase();
@@ -430,8 +458,10 @@ function renderAndroidSeasons(filtered) {
       const items = chapterBuilds.filter((build) => build.season === season);
       if (!items.length) return "";
       const artwork = seasonArtwork[`${chapter}|${season}`];
+      const seasonKey = androidSeasonCounterKey(chapter, season);
+      loadSeasonDownloadCount(seasonKey);
       return `<button class="season-card" data-index="${index % 9}" data-chapter="${escapeHtml(chapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
-        <span class="card-copy"><strong>${escapeHtml(season)}</strong><span class="card-meta"><span>↓ <b>${items.length}</b> ${items.length === 1 ? "build" : "builds"}</span><span>Android APK</span></span></span>
+        <span class="card-copy"><strong>${escapeHtml(season)}</strong><span class="card-meta"><span>↓ <b>${items.length}</b> ${items.length === 1 ? "build" : "builds"}</span><span class="season-downloads">↗ <b class="season-download-total" data-season-count="${seasonKey}">—</b> downloads</span></span></span>
       </button>`;
     }).join("");
     if (!cards) return "";
