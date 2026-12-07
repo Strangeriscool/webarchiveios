@@ -280,22 +280,22 @@ const seasonArtwork = { ...defaultSeasonArtwork, ...(siteContent.images?.seasons
 function platformPreviewArt(platform) {
   const source = platform === "android"
     ? androidBuilds.filter((build) => build.chapter !== "Chapter 1" && !(build.chapter === "Chapter 2" && ["Season 1", "Season 2", "Season 3"].includes(build.season)))
-    : builds;
+    : platform === "ios" ? builds : [...builds, ...androidBuilds];
   const bySeason = new Map();
   source.forEach((build) => {
-    const chapter = platform === "ios" ? chapterForBuild(build) : build.chapter;
+    const chapter = platform === "ios" ? chapterForBuild(build) : build.season === "Chapter 2 Remix" ? "Chapter 2" : build.chapter;
     const key = `${chapter}|${build.season}`;
     const artChapter = build.season === "Chapter 2 Remix" ? "Chapter 2" : chapter;
     const image = seasonArtwork[`${artChapter}|${build.season}`];
     if (!bySeason.has(key) && image) bySeason.set(key, { key, chapter, season: build.season, image });
   });
-  return [...bySeason.values()].sort((a, b) => chapterOrder.indexOf(a.chapter) - chapterOrder.indexOf(b.chapter) || seasonOrder(a.season) - seasonOrder(b.season));
+  return [...bySeason.values()].sort((a, b) => Number(a.chapter.match(/\d+/)?.[0] || 0) - Number(b.chapter.match(/\d+/)?.[0] || 0) || seasonOrder(a.season) - seasonOrder(b.season));
 }
 function initPlatformSeasonPreviews() {
   const previews = { ios: platformPreviewArt("ios"), android: platformPreviewArt("android") };
-  Object.values(previews).flat().forEach(({ image }) => { const preload = new Image(); preload.src = image; });
   const heroImage = document.querySelector(".home-feature-main>img");
-  const heroItems = [...new Map([...previews.ios, ...previews.android].map((item) => [item.image, item])).values()];
+  const heroItems = platformPreviewArt("all");
+  [...Object.values(previews).flat(), ...heroItems].forEach(({ image }) => { const preload = new Image(); preload.src = image; });
   const cycleImage = (image, items, interval) => {
     let timer = 0;
     let swapTimer = 0;
@@ -308,7 +308,7 @@ function initPlatformSeasonPreviews() {
         image.src = items[index].image;
         image.alt = `${items[index].chapter} ${items[index].season} Fortnite artwork`;
         image.classList.remove("preview-changing");
-      }, 160);
+      }, 250);
     };
     const start = () => {
       window.clearInterval(timer);
@@ -326,7 +326,7 @@ function initPlatformSeasonPreviews() {
     };
     return { start, stop };
   };
-  if (heroImage && heroItems.length) cycleImage(heroImage, heroItems, 3000).start();
+  if (heroImage && heroItems.length) cycleImage(heroImage, heroItems, 4500).start();
   document.querySelectorAll('[data-season-preview="ios"], [data-season-preview="android"]').forEach((control) => {
     const previewImage = control.querySelector("img");
     if (!previewImage) return;
