@@ -26,7 +26,7 @@ window.FORTNITE_SITE_TEMPLATE = {
     loadMoreButton: "Load more builds",
     versionsTitle: "All iOS versions",
     emptySearch: "No builds match the current filters.",
-    legal: "An unofficial community archive. Fortnite and iOS are trademarks of their respective owners.",
+    legal: "An unofficial community archive. Fortnite and iOS are trademarks of their respective owners. Made with ♥ by Strangeriscool.",
   },
   images: {
     seasons: {
