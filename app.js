@@ -278,7 +278,9 @@ const defaultSeasonArtwork = {
 };
 const seasonArtwork = { ...defaultSeasonArtwork, ...(siteContent.images?.seasons || {}) };
 function platformPreviewArt(platform) {
-  const source = platform === "android" ? androidBuilds.filter((build) => build.chapter !== "Chapter 1") : builds;
+  const source = platform === "android"
+    ? androidBuilds.filter((build) => build.chapter !== "Chapter 1" && !(build.chapter === "Chapter 2" && ["Season 1", "Season 2", "Season 3"].includes(build.season)))
+    : builds;
   const bySeason = new Map();
   source.forEach((build) => {
     const chapter = platform === "ios" ? chapterForBuild(build) : build.chapter;
@@ -295,12 +297,10 @@ function initPlatformSeasonPreviews() {
   document.querySelectorAll('[data-season-preview="ios"], [data-season-preview="android"]').forEach((control) => {
     const previewImage = control.querySelector("img");
     if (!previewImage) return;
-    const defaultImage = previewImage.getAttribute("src");
-    const defaultAlt = previewImage.getAttribute("alt");
-    let timer = 0;
     let swapTimer = 0;
     let index = 0;
-    let list = [];
+    const list = previews[control.dataset.seasonPreview] || [];
+    if (!list.length) return;
     const show = (item) => {
       window.clearTimeout(swapTimer);
       previewImage.classList.add("preview-changing");
@@ -310,29 +310,11 @@ function initPlatformSeasonPreviews() {
         previewImage.classList.remove("preview-changing");
       }, 160);
     };
-    const start = () => {
-      window.clearInterval(timer);
-      list = previews[control.dataset.seasonPreview] || [];
-      if (!list.length) return;
-      index = 0;
+    show(list[index]);
+    window.setInterval(() => {
+      index = (index + 1) % list.length;
       show(list[index]);
-      timer = window.setInterval(() => {
-        index = (index + 1) % list.length;
-        show(list[index]);
-      }, 2300);
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      window.clearTimeout(swapTimer);
-      previewImage.src = defaultImage;
-      previewImage.alt = defaultAlt;
-      previewImage.classList.remove("preview-changing");
-    };
-    control.addEventListener("pointerenter", start);
-    control.addEventListener("pointerleave", stop);
-    control.addEventListener("focus", start);
-    control.addEventListener("blur", stop);
-    control.addEventListener("click", stop);
+    }, 2800);
   });
 }
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
