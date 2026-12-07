@@ -101,7 +101,7 @@ let androidTotalDownloads = null;
 let combinedAnimationFrame = 0;
 function animateCombinedDownloadCount() {
   if (!combinedDownloadElement || iosTotalDownloads === null || androidTotalDownloads === null) return;
-  const target = iosTotalDownloads + androidTotalDownloads;
+  const target = iosTotalDownloads + androidTotalDownloads + historicalDownloadBaselineTotal;
   cancelAnimationFrame(combinedAnimationFrame);
   const current = Number(combinedDownloadElement.dataset.value || 0);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,6 +126,19 @@ const buildDownloadCounts = new Map();
 const seasonDownloadCounts = new Map();
 const buildCounterKey = (build) => downloadCounterKey(`build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${String(build.cl).replace(/[^a-z0-9]/gi, "-")}`);
 const seasonCounterKey = (chapter, season) => downloadCounterKey(`season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
+const historicalCountsByVersion = new Map([["5.41.0",36],["12.00",32],["13.00",30],["7.00.0",24],["4.0.0",22],["3.6.0",18],["6.21.0",16],["9.00.0",10],["10.00",7],["32.00",5]]);
+const historicalBuildCounts = new Map();
+const historicalSeasonCounts = new Map();
+for (const build of builds) {
+  const baseline = build.season === "Chapter 2 Remix" ? historicalCountsByVersion.get("32.00") || 0 : historicalCountsByVersion.get(build.version) || 0;
+  if (!baseline) continue;
+  historicalBuildCounts.set(buildCounterKey(build), baseline);
+  const key = seasonCounterKey(chapterForBuild(build), build.season);
+  historicalSeasonCounts.set(key, (historicalSeasonCounts.get(key) || 0) + baseline);
+}
+const historicalDownloadBaselineTotal = [...historicalBuildCounts.values()].reduce((total, count) => total + count, 0);
+const historicalBuildCount = (key) => historicalBuildCounts.get(key) || 0;
+const historicalSeasonCount = (key) => historicalSeasonCounts.get(key) || 0;
 const buildCounterUrl = (key) => `${downloadCounterBaseUrl}/get/${key}`;
 const buildCounterHitUrl = (key) => `${downloadCounterBaseUrl}/hit/${key}`;
 const freshCounterUrl = (url, options = {}) => {
@@ -146,7 +159,7 @@ function readCounter(url) {
 }
 function showBuildDownloadCount(key, value) {
   document.querySelectorAll(".build-download-count").forEach((element) => {
-    if (element.dataset.buildCount === key) element.textContent = `${Number(value).toLocaleString()} downloads`;
+    if (element.dataset.buildCount === key) element.textContent = `${(Number(value) + historicalBuildCount(key)).toLocaleString()} downloads`;
   });
 }
 function loadBuildDownloadCount(key) {
@@ -167,7 +180,7 @@ function loadSeasonDownloadCount(key) {
       // A delayed read must not replace the newer value returned by a click.
       if (seasonDownloadCounts.get(key) === request && value !== null) {
         document.querySelectorAll(".season-download-total").forEach((element) => {
-          if (element.dataset.seasonCount === key) element.textContent = value.toLocaleString();
+          if (element.dataset.seasonCount === key) element.textContent = (value + historicalSeasonCount(key)).toLocaleString();
         });
       }
     });
@@ -209,7 +222,7 @@ function recordAndroidDownload(buildKey, seasonKey) {
   seasonRequest.then((value) => {
     if (seasonDownloadCounts.get(seasonKey) !== seasonRequest || value === null) return;
     document.querySelectorAll(".season-download-total").forEach((element) => {
-      if (element.dataset.seasonCount === seasonKey) element.textContent = value.toLocaleString();
+      if (element.dataset.seasonCount === seasonKey) element.textContent = (value + historicalSeasonCount(seasonKey)).toLocaleString();
     });
   });
 }
@@ -218,7 +231,7 @@ async function refreshSharedDownloadCount() {
     const value = await readCounter(downloadCounterUrl);
     if (value === null) throw new Error("Counter request failed");
     iosTotalDownloads = value;
-    totalDownloadElement.textContent = value.toLocaleString();
+    totalDownloadElement.textContent = (value + historicalDownloadBaselineTotal).toLocaleString();
     animateCombinedDownloadCount();
   } catch {
     iosTotalDownloads = null;
@@ -234,7 +247,7 @@ function recordSharedDownload(key, seasonKey) {
   totalRequest.then((value) => {
     if (value !== null) {
       iosTotalDownloads = value;
-      totalDownloadElement.textContent = value.toLocaleString();
+      totalDownloadElement.textContent = (value + historicalDownloadBaselineTotal).toLocaleString();
       animateCombinedDownloadCount();
     }
   });
@@ -248,7 +261,7 @@ function recordSharedDownload(key, seasonKey) {
   seasonRequest.then((value) => {
     if (seasonDownloadCounts.get(seasonKey) !== seasonRequest || value === null) return;
     document.querySelectorAll(".season-download-total").forEach((element) => {
-      if (element.dataset.seasonCount === seasonKey) element.textContent = value.toLocaleString();
+      if (element.dataset.seasonCount === seasonKey) element.textContent = (value + historicalSeasonCount(seasonKey)).toLocaleString();
     });
   });
 }
@@ -415,7 +428,7 @@ function renderRows(items, limit = items.length) {
     <div class="version-event">${!build.event || build.event === "Archive build" || build.event === "—" ? escapeHtml(textAt("archive.noEvent", "No event")) : escapeHtml(build.event)}</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
     <div class="download-actions"><a class="download-button download-icon-button" data-build-counter="${counterKey}" data-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer" aria-label="Download ${escapeHtml(build.name)}" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
-    <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">— downloads</span></div>
+    <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">${historicalBuildCount(counterKey).toLocaleString()} downloads</span></div>
   </article>`;
   }).join("");
 }
@@ -448,7 +461,7 @@ function renderSeasons(filtered) {
       loadSeasonDownloadCount(counterKey);
       return `<div class="season-card" role="button" aria-label="${escapeHtml(title)} downloads" tabindex="0" data-index="${index % 9}" data-chapter="${escapeHtml(dataChapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
         <span class="season-card-download" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
-        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span><b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span><span class="season-downloads"><b class="season-download-total" data-season-count="${counterKey}">—</b> downloads</span></span></span>
+        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span><b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span><span class="season-downloads"><b class="season-download-total" data-season-count="${counterKey}">${historicalSeasonCount(counterKey).toLocaleString()}</b> downloads</span></span></span>
       </div>`;
     }).join("");
     if (!cards) return "";
