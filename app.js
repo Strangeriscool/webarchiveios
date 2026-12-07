@@ -300,7 +300,7 @@ function renderRows(items, limit = items.length) {
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)}</small></div>
     <div class="version-event">${!build.event || build.event === "Archive build" || build.event === "—" ? escapeHtml(textAt("archive.noEvent", "No event")) : escapeHtml(build.event)}</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <div class="download-actions"><a class="download-button download-icon-button" data-build-counter="${counterKey}" data-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer" aria-label="Download ${escapeHtml(build.name)}" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg></a>
+    <div class="download-actions"><a class="download-button download-icon-button" data-build-counter="${counterKey}" data-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noreferrer" aria-label="Download ${escapeHtml(build.name)}" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
     <span class="build-download-count" data-build-count="${counterKey}" aria-label="Build download count">— downloads</span></div>
   </article>`;
   }).join("");
@@ -434,7 +434,7 @@ function renderAndroidRows(items) {
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)} · ${escapeHtml(build.fileName)}</small></div>
     <div class="version-event">Android APK</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
-    <div class="download-actions"><a class="download-button android-download-button" data-android-build-counter="${buildKey}" data-android-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHtml(build.name)} APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg></a>
+    <div class="download-actions"><a class="download-button android-download-button" data-android-build-counter="${buildKey}" data-android-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHtml(build.name)} APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
     <span class="build-download-count" data-build-count="${buildKey}" aria-label="Android build download count">— downloads</span></div>
   </article>`;
   }).join("");
