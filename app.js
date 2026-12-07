@@ -11,6 +11,81 @@ const buildDialog = document.querySelector(".build-dialog");
 const dialogTitle = document.querySelector("#dialog-title");
 const dialogSubtitle = document.querySelector("#dialog-subtitle");
 const dialogBuilds = document.querySelector("#dialog-builds");
+function initBackgroundParticles() {
+  const canvas = document.querySelector("#background-particles");
+  const context = canvas?.getContext("2d");
+  if (!canvas || !context) return;
+
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motionPreference.matches;
+  let particles = [];
+  let width = 0;
+  let height = 0;
+  let lastFrame = 0;
+  let animationFrame = 0;
+
+  const resize = () => {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const count = Math.min(46, Math.max(14, Math.round((width * height) / 26000)));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: 0.55 + Math.random() * 1.1,
+      opacity: 0.24 + Math.random() * 0.48,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: (Math.random() - 0.5) * 1.5,
+      phase: Math.random() * Math.PI * 2,
+    }));
+  };
+
+  const draw = (time) => {
+    if (document.hidden) return;
+    if (time - lastFrame < 32) {
+      animationFrame = requestAnimationFrame(draw);
+      return;
+    }
+    const elapsed = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0;
+    lastFrame = time;
+    context.clearRect(0, 0, width, height);
+    for (const particle of particles) {
+      if (!reducedMotion) {
+        particle.x += particle.vx * elapsed;
+        particle.y += particle.vy * elapsed;
+        if (particle.x < -2) particle.x = width + 2;
+        if (particle.x > width + 2) particle.x = -2;
+        if (particle.y < -2) particle.y = height + 2;
+        if (particle.y > height + 2) particle.y = -2;
+      }
+      const twinkle = reducedMotion ? 1 : 0.78 + Math.sin(time * 0.0007 + particle.phase) * 0.22;
+      context.globalAlpha = particle.opacity * twinkle;
+      context.fillStyle = "#f2f5fa";
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+    animationFrame = requestAnimationFrame(draw);
+  };
+
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+      return;
+    }
+    lastFrame = 0;
+    animationFrame = requestAnimationFrame(draw);
+  });
+  motionPreference.addEventListener?.("change", (event) => { reducedMotion = event.matches; });
+  resize();
+  animationFrame = requestAnimationFrame(draw);
+}
+initBackgroundParticles();
 const downloadCounterBaseUrl = "https://countapi.mileshilliard.com/api/v1";
 const downloadCounterPrefix = "strangeriscool-webarchiveios-v2";
 const downloadCounterKey = (key) => `${downloadCounterPrefix}-${key}`;
