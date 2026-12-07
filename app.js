@@ -319,6 +319,7 @@ function renderSeasons(filtered) {
 
 function openSeason(chapterName, season) {
   const items = builds.filter((build) => chapterForBuild(build) === chapterName && build.season === season && isMatch(build));
+  document.querySelector("#dialog-kicker").textContent = "FORTNITE · iOS ARCHIVE";
   dialogTitle.textContent = `${chapterName} · ${season === "Chapter 2 Remix" ? "Remix" : season.replace("Chapter 2 ", "")}`;
   buildDialog.dataset.chapter = chapterName;
   buildDialog.dataset.season = season;
@@ -371,17 +372,90 @@ search.addEventListener("input", render);
 document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    search.focus();
+    (document.querySelector("#android-page").hidden ? search : document.querySelector("#android-search")).focus();
   }
   if (event.key === "Escape" && document.activeElement === search) search.blur();
   if (event.key === "Escape" && !buildModal.hidden) closeSeason();
   if (event.key === "Escape" && !welcomeModal.hidden) closeWelcome();
 });
 applySiteContent();
-const androidBuildList = document.querySelector("#android-build-list");
-if (androidBuildList) {
-  androidBuildList.innerHTML = androidBuilds.map((build, index) => `<a class="android-build-card" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer"><span class="android-build-number">${String(index + 1).padStart(2, "0")}</span><span class="android-build-name">${escapeHtml(build.name || `Android build ${index + 1}`)}</span><span class="android-build-open">Open in Drive ↗</span></a>`).join("");
+const androidGroups = document.querySelector("#android-groups");
+const androidVersionPanel = document.querySelector("#android-version-panel");
+const androidSearch = document.querySelector("#android-search");
+const androidChapterOrder = ["Chapter 1", "Chapter 4", "Chapter 7"];
+const androidSeasonOrder = (season) => season === "Season X" ? 10 : Number(season.replace("Season ", "")) || 0;
+const androidVersionCompare = (a, b) => {
+  const left = a.version.split(".").map(Number);
+  const right = b.version.split(".").map(Number);
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const difference = (left[index] || 0) - (right[index] || 0);
+    if (difference) return difference;
+  }
+  return a.name.localeCompare(b.name);
+};
+const androidFiltered = () => {
+  const query = androidSearch.value.trim().toLowerCase();
+  return androidBuilds.filter((build) => `${build.name} ${build.version} ${build.cl} ${build.fileName} ${build.chapter} ${build.season}`.toLowerCase().includes(query));
+};
+function renderAndroidRows(items) {
+  return [...items].sort((a, b) => androidVersionCompare(b, a)).map((build) => `<article class="version-row android-version-row">
+    <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)} · ${escapeHtml(build.fileName)}</small></div>
+    <div class="version-event">Android APK</div>
+    <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
+    <a class="download-button" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer">Open Drive ↗</a>
+  </article>`).join("");
 }
+function renderAndroidSeasons(filtered) {
+  const query = androidSearch.value.trim().toLowerCase();
+  androidGroups.innerHTML = androidChapterOrder.map((chapter) => {
+    const chapterBuilds = filtered.filter((build) => build.chapter === chapter);
+    const seasons = [...new Set(androidBuilds.filter((build) => build.chapter === chapter).map((build) => build.season))]
+      .sort((a, b) => androidSeasonOrder(a) - androidSeasonOrder(b));
+    const cards = seasons.map((season, index) => {
+      const items = chapterBuilds.filter((build) => build.season === season);
+      if (!items.length) return "";
+      const artwork = seasonArtwork[`${chapter}|${season}`];
+      return `<button class="season-card" data-index="${index % 9}" data-chapter="${escapeHtml(chapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
+        <span class="card-copy"><strong>${escapeHtml(season)}</strong><span class="card-meta"><span>↓ <b>${items.length}</b> ${items.length === 1 ? "build" : "builds"}</span><span>Android APK</span></span></span>
+      </button>`;
+    }).join("");
+    if (!cards) return "";
+    return `<section class="chapter-section"><div class="chapter-heading"><h2>${escapeHtml(chapter)}</h2><span>${seasons.filter((season) => chapterBuilds.some((build) => build.season === season)).length} seasons</span></div><div class="season-grid">${cards}</div></section>`;
+  }).join("");
+  androidGroups.querySelectorAll(".season-card").forEach((card) => card.addEventListener("click", () => openAndroidSeason(card.dataset.chapter, card.dataset.season)));
+  if (!androidGroups.innerHTML && query) androidGroups.innerHTML = `<div class="empty-state">No Android builds match your search.</div>`;
+}
+function openAndroidSeason(chapter, season) {
+  const items = androidFiltered().filter((build) => build.chapter === chapter && build.season === season);
+  document.querySelector("#dialog-kicker").textContent = "FORTNITE · ANDROID ARCHIVE";
+  dialogTitle.textContent = `${chapter} · ${season}`;
+  buildDialog.dataset.chapter = chapter;
+  buildDialog.dataset.season = season;
+  dialogSubtitle.textContent = `${items.length} ${items.length === 1 ? "APK build" : "APK builds"}`;
+  dialogBuilds.innerHTML = items.length ? `<div class="version-list">${renderAndroidRows(items)}</div>` : `<div class="empty-state">No builds match your search.</div>`;
+  buildModal.hidden = false;
+  document.body.classList.add("modal-open");
+  buildModal.querySelector(".dialog-close").focus();
+}
+function renderAndroidVersions() {
+  const items = androidFiltered().sort((a, b) => androidVersionCompare(b, a));
+  androidVersionPanel.innerHTML = `<div class="panel-heading"><h2>All Android versions</h2><span>${items.length} builds</span></div>${items.length ? `<div class="version-list">${renderAndroidRows(items)}</div>` : `<div class="empty-state">No Android builds match your search.</div>`}`;
+}
+function renderAndroid() {
+  const filtered = androidFiltered();
+  document.querySelector("#android-build-count").textContent = androidBuilds.length;
+  const versionsView = document.querySelector('[data-android-view="versions"]').classList.contains("active");
+  androidGroups.hidden = versionsView;
+  androidVersionPanel.hidden = !versionsView;
+  if (versionsView) renderAndroidVersions();
+  else renderAndroidSeasons(filtered);
+}
+document.querySelectorAll("[data-android-view]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll("[data-android-view]").forEach((item) => item.classList.toggle("active", item === button));
+  renderAndroid();
+}));
+androidSearch.addEventListener("input", renderAndroid);
+renderAndroid();
 render();
 refreshSharedDownloadCount();
 
