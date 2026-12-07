@@ -133,7 +133,7 @@ function applySiteContent() {
   document.querySelector("#brand-copy").innerHTML = `${escapeHtml(textAt("brand.main", "iOS FORTNITE"))}<span>${escapeHtml(textAt("brand.tagline", "ARCHIVE"))}</span>`;
   const brandImage = document.querySelector(".brand-mark");
   if (textAt("brand.image")) brandImage.innerHTML = `<img src="${escapeHtml(textAt("brand.image"))}" alt=""/>`;
-  for (const [id, key, fallback] of [["nav-builds", "builds", "iOS Builds"], ["nav-projects", "projects", "Projects"], ["nav-about", "about", "About"]]) {
+  for (const [id, key, fallback] of [["nav-builds", "builds", "iOS Builds"], ["nav-android", "android", "Android Builds"], ["nav-projects", "projects", "Projects"], ["nav-about", "about", "About"]]) {
     document.querySelector(`#${id}`).textContent = textAt(`nav.${key}`, fallback);
   }
   for (const [id, key, fallback] of [["archive-title", "title", "Fortnite Build Archive"], ["archive-description", "description", "Fortnite iOS builds from Chapter 1, Chapter 2, and Chapter 5."], ["summary-label", "summaryLabel", "Builds"], ["downloads-label", "totalDownloadsLabel", "Total downloads"], ["seasons-tab", "seasonsTab", "Seasons"], ["versions-tab", "versionsTab", "Versions"], ["archive-legal", "legal", "An unofficial community archive."]]) {
@@ -306,6 +306,7 @@ render();
 refreshSharedDownloadCount();
 
 const buildsPage = document.querySelector("#builds-page");
+const androidPage = document.querySelector("#android-page");
 const projectsPage = document.querySelector("#projects-page");
 const aboutPage = document.querySelector("#about-page");
 const projectDetailPage = document.querySelector("#project-detail-page");
@@ -314,6 +315,7 @@ const projectDetailSubtitle = document.querySelector("#project-detail-subtitle")
 const projectDetailContent = document.querySelector("#project-detail-content");
 const showPage = (page) => {
   buildsPage.hidden = page !== "builds";
+  androidPage.hidden = page !== "android";
   projectsPage.hidden = page !== "projects";
   aboutPage.hidden = page !== "about";
   projectDetailPage.hidden = !page.startsWith("project:");
@@ -343,7 +345,7 @@ function openProject(project) {
 document.querySelector("#project-back").addEventListener("click", () => showPage("projects"));
 
 const projectHash = location.hash.match(/^#project-(apex|lyra|ezfn|era)$/i);
-const initialPage = projectHash ? `project:${projectHash[1]}` : location.hash === "#projects" ? "projects" : location.hash === "#about" ? "about" : "builds";
+const initialPage = projectHash ? `project:${projectHash[1]}` : location.hash === "#android" ? "android" : location.hash === "#projects" ? "projects" : location.hash === "#about" ? "about" : "builds";
 if (projectHash) openProject(projectHash[1][0].toUpperCase() + projectHash[1].slice(1));
 showPage(initialPage);
 try {
