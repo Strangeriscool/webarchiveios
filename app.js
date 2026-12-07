@@ -93,6 +93,33 @@ const downloadCounterKey = (key) => `${downloadCounterPrefix}-${key}`;
 const downloadCounterUrl = `${downloadCounterBaseUrl}/get/${downloadCounterKey("total")}`;
 const downloadCounterHitUrl = `${downloadCounterBaseUrl}/hit/${downloadCounterKey("total")}`;
 const totalDownloadElement = document.querySelector("#total-download-count");
+const combinedDownloadElement = document.querySelector("#combined-download-count");
+let iosTotalDownloads = null;
+let androidTotalDownloads = null;
+let combinedAnimationFrame = 0;
+function animateCombinedDownloadCount() {
+  if (!combinedDownloadElement || iosTotalDownloads === null || androidTotalDownloads === null) return;
+  const target = iosTotalDownloads + androidTotalDownloads;
+  cancelAnimationFrame(combinedAnimationFrame);
+  const current = Number(combinedDownloadElement.dataset.value || 0);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || current === target) {
+    combinedDownloadElement.textContent = target.toLocaleString();
+    combinedDownloadElement.dataset.value = String(target);
+    return;
+  }
+  const start = performance.now();
+  const duration = 950;
+  const tick = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - (1 - progress) ** 3;
+    const value = Math.round(current + (target - current) * eased);
+    combinedDownloadElement.textContent = value.toLocaleString();
+    combinedDownloadElement.dataset.value = String(value);
+    if (progress < 1) combinedAnimationFrame = requestAnimationFrame(tick);
+  };
+  combinedAnimationFrame = requestAnimationFrame(tick);
+}
 const buildDownloadCounts = new Map();
 const seasonDownloadCounts = new Map();
 const buildCounterKey = (build) => downloadCounterKey(`build-${String(build.version).replace(/[^a-z0-9]/gi, "-")}-${String(build.cl).replace(/[^a-z0-9]/gi, "-")}`);
@@ -157,12 +184,18 @@ const androidBuildCounterKey = (build) => downloadCounterKey(`android-build-${St
 const androidSeasonCounterKey = (chapter, season) => downloadCounterKey(`android-season-${`${chapter}-${season}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
 function refreshAndroidDownloadCount() {
   readCounter(androidTotalCounterUrl).then((value) => {
+    androidTotalDownloads = value;
     androidDownloadCountElement.textContent = value === null ? "—" : value.toLocaleString();
+    animateCombinedDownloadCount();
   });
 }
 function recordAndroidDownload(buildKey, seasonKey) {
   incrementCounter(buildCounterHitUrl(androidTotalCounterKey)).then((value) => {
-    if (value !== null) androidDownloadCountElement.textContent = value.toLocaleString();
+    if (value !== null) {
+      androidTotalDownloads = value;
+      androidDownloadCountElement.textContent = value.toLocaleString();
+      animateCombinedDownloadCount();
+    }
   });
   const buildRequest = incrementCounter(buildCounterHitUrl(buildKey));
   buildDownloadCounts.set(buildKey, buildRequest);
@@ -182,9 +215,13 @@ async function refreshSharedDownloadCount() {
   try {
     const value = await readCounter(downloadCounterUrl);
     if (value === null) throw new Error("Counter request failed");
+    iosTotalDownloads = value;
     totalDownloadElement.textContent = value.toLocaleString();
+    animateCombinedDownloadCount();
   } catch {
+    iosTotalDownloads = null;
     totalDownloadElement.textContent = "—";
+    if (combinedDownloadElement) combinedDownloadElement.textContent = "—";
   }
 }
 function recordSharedDownload(key, seasonKey) {
@@ -193,7 +230,11 @@ function recordSharedDownload(key, seasonKey) {
   const seasonRequest = incrementCounter(buildCounterHitUrl(seasonKey));
 
   totalRequest.then((value) => {
-    if (value !== null) totalDownloadElement.textContent = value.toLocaleString();
+    if (value !== null) {
+      iosTotalDownloads = value;
+      totalDownloadElement.textContent = value.toLocaleString();
+      animateCombinedDownloadCount();
+    }
   });
   buildDownloadCounts.set(key, buildRequest);
   buildRequest.then((value) => {
@@ -332,17 +373,25 @@ function renderSeasons(filtered) {
       const dataChapter = chapterName;
       const counterKey = seasonCounterKey(dataChapter, season);
       loadSeasonDownloadCount(counterKey);
-      return `<button class="season-card" data-index="${index % 9}" data-chapter="${escapeHtml(dataChapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
-        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span>↓ <b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span><span class="season-downloads">↗ <b class="season-download-total" data-season-count="${counterKey}">—</b> downloads</span></span></span>
-      </button>`;
+      return `<div class="season-card" role="button" aria-label="${escapeHtml(title)} downloads" tabindex="0" data-index="${index % 9}" data-chapter="${escapeHtml(dataChapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
+        <span class="season-card-download" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+        <span class="card-copy"><strong>${escapeHtml(title)}</strong><span class="card-meta"><span><b>${seasonBuilds.length}</b> ${escapeHtml(textAt("archive.buildsSuffix", "builds"))}</span><span class="season-downloads"><b class="season-download-total" data-season-count="${counterKey}">—</b> downloads</span></span></span>
+      </div>`;
     }).join("");
     if (!cards) return "";
     return `<section class="chapter-section"><div class="chapter-heading"><h2>${chapterName}</h2><span>${seasons.filter((season) => chapterBuilds.some((build) => build.season === season)).length} ${escapeHtml(textAt("archive.seasonsSuffix", "seasons"))}</span></div><div class="season-grid">${cards}</div></section>`;
   }).join("");
 
-  groups.querySelectorAll(".season-card").forEach((card) => card.addEventListener("click", () => {
-    openSeason(card.dataset.chapter, card.dataset.season);
-  }));
+  groups.querySelectorAll(".season-card").forEach((card) => {
+    const open = () => openSeason(card.dataset.chapter, card.dataset.season);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (event) => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+  });
 }
 
 function openSeason(chapterName, season) {
@@ -460,14 +509,24 @@ function renderAndroidSeasons(filtered) {
       const artwork = seasonArtwork[`${chapter}|${season}`];
       const seasonKey = androidSeasonCounterKey(chapter, season);
       loadSeasonDownloadCount(seasonKey);
-      return `<button class="season-card" data-index="${index % 9}" data-chapter="${escapeHtml(chapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
-        <span class="card-copy"><strong>${escapeHtml(season)}</strong><span class="card-meta"><span>↓ <b>${items.length}</b> ${items.length === 1 ? "build" : "builds"}</span><span class="season-downloads">↗ <b class="season-download-total" data-season-count="${seasonKey}">—</b> downloads</span></span></span>
-      </button>`;
+      return `<div class="season-card" role="button" aria-label="${escapeHtml(season)} downloads" tabindex="0" data-index="${index % 9}" data-chapter="${escapeHtml(chapter)}" data-season="${escapeHtml(season)}"${artwork ? ` style="--season-art: url('${escapeHtml(artwork)}')"` : ""}>
+        <span class="season-card-download" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+        <span class="card-copy"><strong>${escapeHtml(season)}</strong><span class="card-meta"><span><b>${items.length}</b> ${items.length === 1 ? "build" : "builds"}</span><span class="season-downloads"><b class="season-download-total" data-season-count="${seasonKey}">—</b> downloads</span></span></span>
+      </div>`;
     }).join("");
     if (!cards) return "";
     return `<section class="chapter-section"><div class="chapter-heading"><h2>${escapeHtml(chapter)}</h2><span>${seasons.filter((season) => chapterBuilds.some((build) => build.season === season)).length} seasons</span></div><div class="season-grid">${cards}</div></section>`;
   }).join("");
-  androidGroups.querySelectorAll(".season-card").forEach((card) => card.addEventListener("click", () => openAndroidSeason(card.dataset.chapter, card.dataset.season)));
+  androidGroups.querySelectorAll(".season-card").forEach((card) => {
+    const open = () => openAndroidSeason(card.dataset.chapter, card.dataset.season);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (event) => {
+      if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        open();
+      }
+    });
+  });
   if (!androidGroups.innerHTML && query) androidGroups.innerHTML = `<div class="empty-state">No Android builds match your search.</div>`;
 }
 function openAndroidSeason(chapter, season) {
