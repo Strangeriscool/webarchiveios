@@ -94,6 +94,8 @@ const downloadCounterUrl = `${downloadCounterBaseUrl}/get/${downloadCounterKey("
 const downloadCounterHitUrl = `${downloadCounterBaseUrl}/hit/${downloadCounterKey("total")}`;
 const totalDownloadElement = document.querySelector("#total-download-count");
 const combinedDownloadElement = document.querySelector("#combined-download-count");
+const combinedBuildCountElement = document.querySelector("#combined-build-count");
+if (combinedBuildCountElement) combinedBuildCountElement.textContent = (builds.length + androidBuilds.length).toLocaleString();
 let iosTotalDownloads = null;
 let androidTotalDownloads = null;
 let combinedAnimationFrame = 0;
@@ -109,10 +111,10 @@ function animateCombinedDownloadCount() {
     return;
   }
   const start = performance.now();
-  const duration = 950;
+  const duration = 3000;
   const tick = (now) => {
     const progress = Math.min((now - start) / duration, 1);
-    const eased = 1 - (1 - progress) ** 3;
+    const eased = progress ** 2;
     const value = Math.round(current + (target - current) * eased);
     combinedDownloadElement.textContent = value.toLocaleString();
     combinedDownloadElement.dataset.value = String(value);
@@ -250,6 +252,12 @@ function recordSharedDownload(key, seasonKey) {
     });
   });
 }
+function animateArchiveView(element) {
+  element.classList.remove("archive-view-enter");
+  void element.offsetWidth;
+  element.classList.add("archive-view-enter");
+  element.addEventListener("animationend", () => element.classList.remove("archive-view-enter"), { once: true });
+}
 let activeView = "seasons";
 const chapterOrder = ["Chapter 1", "Chapter 2", "Chapter 5", "Chapter 6"];
 const chapterForBuild = (build) => build.season === "Chapter 2 Remix" ? "Chapter 5" : build.chapter;
@@ -275,7 +283,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 function applySiteContent() {
   document.title = textAt("documentTitle", document.title);
   document.querySelector("#meta-description").content = textAt("metaDescription", "");
-  document.querySelector("#brand-copy").innerHTML = `${escapeHtml(textAt("brand.main", "iOS FORTNITE"))}<span>${escapeHtml(textAt("brand.tagline", "ARCHIVE"))}</span>`;
+  document.querySelector("#brand-copy").innerHTML = `${escapeHtml(textAt("brand.main", "MOBILE FORTNITE"))}<span>${escapeHtml(textAt("brand.tagline", "ARCHIVE"))}</span>`;
   const brandImage = document.querySelector(".brand-mark");
   if (textAt("brand.image")) brandImage.innerHTML = `<img src="${escapeHtml(textAt("brand.image"))}" alt=""/>`;
   for (const [id, key, fallback] of [["nav-builds", "builds", "iOS Builds"], ["nav-android", "android", "Android Builds"], ["nav-projects", "projects", "Projects"], ["nav-about", "about", "About"]]) {
@@ -444,6 +452,7 @@ document.querySelectorAll("[data-view]").forEach((button) => button.addEventList
   activeView = button.dataset.view;
   document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item === button));
   render();
+  animateArchiveView(activeView === "seasons" ? groups : versionPanel);
 }));
 search.addEventListener("input", render);
 document.addEventListener("keydown", (event) => {
@@ -478,10 +487,11 @@ function renderAndroidRows(items) {
   return [...items].sort((a, b) => androidVersionCompare(b, a)).map((build) => {
     const buildKey = androidBuildCounterKey(build);
     const seasonKey = androidSeasonCounterKey(build.chapter, build.season);
+    const matchingIosEvent = builds.find((iosBuild) => iosBuild.version === build.version && iosBuild.event && iosBuild.event !== "Archive build" && iosBuild.event !== "—")?.event;
     loadBuildDownloadCount(buildKey);
     return `<article class="version-row android-version-row">
     <div class="version-name">${escapeHtml(build.name)}<small>Version ${escapeHtml(build.version)} · CL ${escapeHtml(build.cl)} · ${escapeHtml(build.fileName)}</small></div>
-    <div class="version-event">Android APK</div>
+    <div class="version-event">${escapeHtml(matchingIosEvent || "Android APK")}</div>
     <div class="version-chapter">${escapeHtml(build.chapter)} · ${escapeHtml(build.season)}</div>
     <div class="download-actions"><a class="download-button android-download-button" data-android-build-counter="${buildKey}" data-android-season-counter="${seasonKey}" href="${escapeHtml(build.url)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${escapeHtml(build.name)} APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></a>
     <span class="build-download-count" data-build-count="${buildKey}" aria-label="Android build download count">— downloads</span></div>
@@ -559,6 +569,8 @@ function renderAndroid() {
 document.querySelectorAll("[data-android-view]").forEach((button) => button.addEventListener("click", () => {
   document.querySelectorAll("[data-android-view]").forEach((item) => item.classList.toggle("active", item === button));
   renderAndroid();
+  const versionsView = button.dataset.androidView === "versions";
+  animateArchiveView(versionsView ? androidVersionPanel : androidGroups);
 }));
 androidSearch.addEventListener("input", renderAndroid);
 renderAndroid();

@@ -1,8 +1,8 @@
 window.FORTNITE_SITE_TEMPLATE = {
-  documentTitle: "iOS Builds — Fortnite Build Archive",
-  metaDescription: "Browse the community archive of Fortnite iOS builds by chapter, season, and version.",
+  documentTitle: "Mobile Fortnite Archive",
+  metaDescription: "Browse the community archive of Fortnite iOS and Android builds by chapter, season, and version.",
   brand: {
-    main: "iOS FORTNITE",
+    main: "MOBILE FORTNITE",
     tagline: "ARCHIVE",
     image: "",
   },
