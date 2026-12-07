@@ -294,27 +294,52 @@ function platformPreviewArt(platform) {
 function initPlatformSeasonPreviews() {
   const previews = { ios: platformPreviewArt("ios"), android: platformPreviewArt("android") };
   Object.values(previews).flat().forEach(({ image }) => { const preload = new Image(); preload.src = image; });
+  const heroImage = document.querySelector(".home-feature-main>img");
+  const heroItems = [...new Map([...previews.ios, ...previews.android].map((item) => [item.image, item])).values()];
+  const cycleImage = (image, items, interval) => {
+    let timer = 0;
+    let swapTimer = 0;
+    let index = -1;
+    const advance = () => {
+      index = (index + 1) % items.length;
+      window.clearTimeout(swapTimer);
+      image.classList.add("preview-changing");
+      swapTimer = window.setTimeout(() => {
+        image.src = items[index].image;
+        image.alt = `${items[index].chapter} ${items[index].season} Fortnite artwork`;
+        image.classList.remove("preview-changing");
+      }, 160);
+    };
+    const start = () => {
+      window.clearInterval(timer);
+      if (!items.length) return;
+      advance();
+      timer = window.setInterval(advance, interval);
+    };
+    const stop = (src, alt) => {
+      window.clearInterval(timer);
+      window.clearTimeout(swapTimer);
+      image.src = src;
+      image.alt = alt;
+      image.classList.remove("preview-changing");
+      index = -1;
+    };
+    return { start, stop };
+  };
+  if (heroImage && heroItems.length) cycleImage(heroImage, heroItems, 3000).start();
   document.querySelectorAll('[data-season-preview="ios"], [data-season-preview="android"]').forEach((control) => {
     const previewImage = control.querySelector("img");
     if (!previewImage) return;
-    let swapTimer = 0;
-    let index = 0;
     const list = previews[control.dataset.seasonPreview] || [];
     if (!list.length) return;
-    const show = (item) => {
-      window.clearTimeout(swapTimer);
-      previewImage.classList.add("preview-changing");
-      swapTimer = window.setTimeout(() => {
-        previewImage.src = item.image;
-        previewImage.alt = `${item.chapter} ${item.season} Fortnite artwork`;
-        previewImage.classList.remove("preview-changing");
-      }, 160);
-    };
-    show(list[index]);
-    window.setInterval(() => {
-      index = (index + 1) % list.length;
-      show(list[index]);
-    }, 2800);
+    const defaultImage = previewImage.getAttribute("src");
+    const defaultAlt = previewImage.getAttribute("alt");
+    const loop = cycleImage(previewImage, list, 2800);
+    control.addEventListener("pointerenter", loop.start);
+    control.addEventListener("pointerleave", () => loop.stop(defaultImage, defaultAlt));
+    control.addEventListener("focus", loop.start);
+    control.addEventListener("blur", () => loop.stop(defaultImage, defaultAlt));
+    control.addEventListener("click", () => loop.stop(defaultImage, defaultAlt));
   });
 }
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
