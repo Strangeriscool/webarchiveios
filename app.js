@@ -277,8 +277,6 @@ const defaultSeasonArtwork = {
   "Chapter 5|Season 4": "assets/seasons/Chapter_5_Season_4_29_-_Keyart_-_Fortnite.webp",
 };
 const seasonArtwork = { ...defaultSeasonArtwork, ...(siteContent.images?.seasons || {}) };
-const homeHeroImage = document.querySelector(".home-feature-main>img");
-const defaultHomeHeroArtwork = "assets/seasons/Chapter_7_Season_4_Override.jpg";
 function platformPreviewArt(platform) {
   const source = platform === "android" ? androidBuilds.filter((build) => build.chapter !== "Chapter 1") : builds;
   const bySeason = new Map();
@@ -292,21 +290,24 @@ function platformPreviewArt(platform) {
   return [...bySeason.values()].sort((a, b) => chapterOrder.indexOf(a.chapter) - chapterOrder.indexOf(b.chapter) || seasonOrder(a.season) - seasonOrder(b.season));
 }
 function initPlatformSeasonPreviews() {
-  if (!homeHeroImage) return;
   const previews = { ios: platformPreviewArt("ios"), android: platformPreviewArt("android") };
   Object.values(previews).flat().forEach(({ image }) => { const preload = new Image(); preload.src = image; });
   document.querySelectorAll('[data-season-preview="ios"], [data-season-preview="android"]').forEach((control) => {
+    const previewImage = control.querySelector("img");
+    if (!previewImage) return;
+    const defaultImage = previewImage.getAttribute("src");
+    const defaultAlt = previewImage.getAttribute("alt");
     let timer = 0;
     let swapTimer = 0;
     let index = 0;
     let list = [];
     const show = (item) => {
       window.clearTimeout(swapTimer);
-      homeHeroImage.classList.add("preview-changing");
+      previewImage.classList.add("preview-changing");
       swapTimer = window.setTimeout(() => {
-        homeHeroImage.src = item.image;
-        homeHeroImage.alt = `${item.chapter} ${item.season} Fortnite artwork`;
-        homeHeroImage.classList.remove("preview-changing");
+        previewImage.src = item.image;
+        previewImage.alt = `${item.chapter} ${item.season} Fortnite artwork`;
+        previewImage.classList.remove("preview-changing");
       }, 160);
     };
     const start = () => {
@@ -323,9 +324,9 @@ function initPlatformSeasonPreviews() {
     const stop = () => {
       window.clearInterval(timer);
       window.clearTimeout(swapTimer);
-      homeHeroImage.src = defaultHomeHeroArtwork;
-      homeHeroImage.alt = "Fortnite Chapter 7 Season 4 artwork";
-      homeHeroImage.classList.remove("preview-changing");
+      previewImage.src = defaultImage;
+      previewImage.alt = defaultAlt;
+      previewImage.classList.remove("preview-changing");
     };
     control.addEventListener("pointerenter", start);
     control.addEventListener("pointerleave", stop);
