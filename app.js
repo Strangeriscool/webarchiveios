@@ -508,6 +508,7 @@ render();
 refreshSharedDownloadCount();
 
 const buildsPage = document.querySelector("#builds-page");
+const homePage = document.querySelector("#home-page");
 const androidPage = document.querySelector("#android-page");
 const projectsPage = document.querySelector("#projects-page");
 const aboutPage = document.querySelector("#about-page");
@@ -516,16 +517,18 @@ const projectDetailTitle = document.querySelector("#project-detail-title");
 const projectDetailSubtitle = document.querySelector("#project-detail-subtitle");
 const projectDetailContent = document.querySelector("#project-detail-content");
 const showPage = (page) => {
+  homePage.hidden = page !== "home";
   buildsPage.hidden = page !== "builds";
   androidPage.hidden = page !== "android";
   projectsPage.hidden = page !== "projects";
   aboutPage.hidden = page !== "about";
   projectDetailPage.hidden = !page.startsWith("project:");
   document.querySelectorAll(".site-header nav [data-page]").forEach((item) => item.classList.toggle("nav-current", item.dataset.page === (page.startsWith("project:") ? "projects" : page)));
-  location.hash = page.startsWith("project:") ? `project-${encodeURIComponent(page.slice(8).toLowerCase())}` : page === "builds" ? "archive" : page;
+  const pageHash = page.startsWith("project:") ? `project-${encodeURIComponent(page.slice(8).toLowerCase())}` : page === "builds" ? "archive" : page;
+  history.replaceState(null, "", `#${pageHash}`);
   window.scrollTo(0, 0);
 };
-document.querySelectorAll(".site-header nav [data-page]").forEach((link) => link.addEventListener("click", (event) => {
+document.querySelectorAll("[data-page]").forEach((link) => link.addEventListener("click", (event) => {
   event.preventDefault();
   showPage(link.dataset.page);
 }));
@@ -547,7 +550,7 @@ function openProject(project) {
 document.querySelector("#project-back").addEventListener("click", () => showPage("projects"));
 
 const projectHash = location.hash.match(/^#project-(apex|lyra|ezfn|era)$/i);
-const initialPage = projectHash ? `project:${projectHash[1]}` : location.hash === "#android" ? "android" : location.hash === "#projects" ? "projects" : location.hash === "#about" ? "about" : "builds";
+const initialPage = projectHash ? `project:${projectHash[1]}` : location.hash === "#archive" ? "builds" : location.hash === "#android" ? "android" : location.hash === "#projects" ? "projects" : location.hash === "#about" ? "about" : "home";
 if (projectHash) openProject(projectHash[1][0].toUpperCase() + projectHash[1].slice(1));
 showPage(initialPage);
 try {
