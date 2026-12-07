@@ -181,7 +181,7 @@ function recordSharedDownload(key, seasonKey) {
   });
 }
 let activeView = "seasons";
-const chapterOrder = ["Chapter 1", "Chapter 2", "Chapter 5"];
+const chapterOrder = ["Chapter 1", "Chapter 2", "Chapter 5", "Chapter 6"];
 const chapterForBuild = (build) => build.season === "Chapter 2 Remix" ? "Chapter 5" : build.chapter;
 const defaultSeasonArtwork = {
   "Chapter 1|Season 3": "assets/seasons/Season_3_-_Battle_Pass_-_Fortnite.webp",
