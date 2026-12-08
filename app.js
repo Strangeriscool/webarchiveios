@@ -571,7 +571,7 @@ const androidFiltered = () => {
   return androidBuilds.filter((build) => `${build.name} ${build.version} ${build.cl} ${build.fileName} ${build.chapter} ${build.season}`.toLowerCase().includes(query));
 };
 function renderAndroidRows(items) {
-  return [...items].sort((a, b) => androidVersionCompare(b, a)).map((build) => {
+ return [...items].sort((a, b) => androidVersionCompare(a, b)).map((build) => {
     const buildKey = androidBuildCounterKey(build);
     const seasonKey = androidSeasonCounterKey(build.chapter, build.season);
     const matchingIosEvent = builds.find((iosBuild) => iosBuild.version === build.version && iosBuild.event && iosBuild.event !== "Archive build" && iosBuild.event !== "—")?.event;
@@ -640,7 +640,7 @@ function openAndroidSeason(chapter, season) {
   buildModal.querySelector(".dialog-close").focus();
 }
 function renderAndroidVersions() {
-  const items = androidFiltered().sort((a, b) => androidVersionCompare(b, a));
+const items = androidFiltered().sort(androidVersionCompare);
   androidVersionPanel.innerHTML = `<div class="panel-heading"><h2>All Android versions</h2><span>${items.length} builds</span></div>${items.length ? `<div class="version-list">${renderAndroidRows(items)}</div>` : `<div class="empty-state">No Android builds match your search.</div>`}`;
   bindAndroidDownloadCounts(androidVersionPanel);
 }
