@@ -547,7 +547,15 @@ applySiteContent();
 const androidGroups = document.querySelector("#android-groups");
 const androidVersionPanel = document.querySelector("#android-version-panel");
 const androidSearch = document.querySelector("#android-search");
-const androidChapterOrder = ["Chapter 1", "Chapter 4", "Chapter 7"];
+
+const androidChapterOrder = [...new Set(
+  androidBuilds.map(build => build.chapter).filter(Boolean)
+)].sort((a, b) => {
+  const chapterA = Number(a.match(/\d+/)?.[0] || 0);
+  const chapterB = Number(b.match(/\d+/)?.[0] || 0);
+  return chapterA - chapterB;
+});
+
 const androidSeasonOrder = (season) => season === "Season X" ? 10 : Number(season.replace("Season ", "")) || 0;
 const androidVersionCompare = (a, b) => {
   const left = a.version.split(".").map(Number);
